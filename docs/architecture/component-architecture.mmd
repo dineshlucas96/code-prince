@@ -1,0 +1,85 @@
+%% CodePrince - Component architecture: page -> (middleware) -> controller -> service / job -> model, from routes/web.php, routes/auth.php and app/
+%% Edge labels on the first hop show the route middleware that guards each area.
+flowchart TB
+    classDef page fill:#1e1b4b,stroke:#8b5cf6,color:#e5e7ff
+    classDef ctl fill:#172554,stroke:#3b82f6,color:#e5e7ff
+    classDef svc fill:#1e1b4b,stroke:#a78bfa,color:#e5e7ff
+    classDef job fill:#3b0764,stroke:#d946ef,color:#fae8ff
+    classDef mdl fill:#0f172a,stroke:#60a5fa,color:#dbeafe
+    classDef ext fill:#0f172a,stroke:#38bdf8,color:#e0f2fe
+    classDef partial fill:#2a1f0a,stroke:#f59e0b,color:#fde68a,stroke-dasharray:5 4
+
+    subgraph FE["PRESENTATION · Vue 3 + Inertia pages"]
+        P_AUTH["Auth pages<br/>Login · Forgot/Reset password<br/>Verify · Confirm"]:::page
+        P_STU["Student pages<br/>Dashboard · Course · ProblemSet<br/>Progress · Profile"]:::page
+        P_EDIT["EditorPage<br/>Ace editor · Axios"]:::page
+        P_FAC["Faculty pages<br/>Home · Course"]:::page
+        P_ADM["Admin pages<br/>Dashboard · Students · Faculty<br/>Courses · Problems · Testcases"]:::page
+    end
+
+    subgraph CT["BACKEND · Controllers"]
+        C_AUTH["Auth/*<br/>session login · reset · logout"]:::ctl
+        C_STU["Problem · Course · Progress · Profile"]:::ctl
+        C_SUB["SubmissionController<br/>run · runStatus · submit · show · index"]:::ctl
+        C_FAC["FacultyController<br/>home · course · report"]:::ctl
+        C_ADM["Admin/*<br/>Dashboard · Student · Faculty · Account<br/>Course · Problem · Testcase"]:::ctl
+        C_USER["UserController<br/>no route points to it"]:::partial
+    end
+
+    subgraph LG["BUSINESS LOGIC · Services and queued jobs"]
+        S_PROG["Progress<br/>counts · rank · heatmap · CSV"]:::svc
+        S_ROST["Roster<br/>import + temp passwords"]:::svc
+        S_FILE["SpreadsheetReader · TestcaseCsv"]:::svc
+        J_RUN["RunSamplesJob"]:::job
+        J_SUB["SubmitAndCheckAllTestcasesJob"]:::job
+        S_JUDGE["Judge<br/>Judge0 client + output compare"]:::svc
+    end
+
+    subgraph DL["DATA ACCESS · Eloquent models"]
+        M_USER["User · CourseFaculty"]:::mdl
+        M_COURSE["Course · Topic"]:::mdl
+        M_PROB["Problem · Testcase · Example · Hint<br/>Constraint · Scaffholding · Difficulty"]:::mdl
+        M_SUBM["Submission"]:::mdl
+    end
+
+    subgraph EX["STORES AND EXTERNAL"]
+        DB[("MySQL")]:::mdl
+        CACHE[("file cache<br/>run:id")]:::mdl
+        J0["Judge0 REST API"]:::ext
+        SMTP["Gmail SMTP"]:::ext
+    end
+
+    P_AUTH -->|"guest"| C_AUTH
+    P_STU -->|"auth (+ role:student for Progress)"| C_STU
+    P_EDIT -->|"auth + throttle judge-run / judge-submit"| C_SUB
+    P_FAC -->|"auth + role:faculty,admin"| C_FAC
+    P_ADM -->|"auth + admin"| C_ADM
+
+    C_AUTH -->|"Auth::attempt"| M_USER
+    C_STU --> S_PROG
+    C_STU --> M_COURSE
+    C_STU --> M_PROB
+    C_FAC --> S_PROG
+    C_ADM --> S_PROG
+    C_ADM --> S_ROST
+    C_ADM --> S_FILE
+    C_ADM --> M_PROB
+    C_SUB -->|"dispatch"| J_RUN
+    C_SUB -->|"dispatch"| J_SUB
+    C_SUB --> M_SUBM
+    C_SUB -->|"queued state"| CACHE
+
+    J_RUN --> S_JUDGE
+    J_SUB --> S_JUDGE
+    J_RUN -->|"result"| CACHE
+    J_SUB --> M_SUBM
+    S_JUDGE -->|"batch submit + poll"| J0
+    S_ROST -->|"AccountCreated mail"| SMTP
+    S_PROG --> M_USER
+    S_ROST --> M_USER
+    S_ROST --> M_COURSE
+
+    M_USER --> DB
+    M_COURSE --> DB
+    M_PROB --> DB
+    M_SUBM --> DB

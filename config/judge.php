@@ -5,6 +5,14 @@ return [
     'url' => env('JUDGE0_URL', 'http://' . env('JUDGE0_DOMAIN', 'localhost:2358')),
     'auth_token' => env('JUDGE0_AUTH_TOKEN'),
 
+    // Queue names. Both default to 'default', so existing deployments and local dev (`php artisan queue:work`)
+    // behave exactly as before. Production sets them so a burst of Run never waits behind Submit (and vice versa);
+    // workers then start with `--queue=submit,run,default`.
+    'queues' => [
+        'run' => env('JUDGE_QUEUE_RUN', 'default'),
+        'submit' => env('JUDGE_QUEUE_SUBMIT', 'default'),
+    ],
+
     // Public id => Judge0 language id
     'languages' => [
         ['id' => 71, 'key' => 'python',     'name' => 'Python 3',   'ace' => 'python'],

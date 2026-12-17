@@ -101,8 +101,9 @@ async function run() {
 /** Runs are queued on the server; poll until the judge has finished (or gave up). */
 async function waitForRun(id) {
     const until = Date.now() + 130_000;
-    while (Date.now() < until) {
-        await new Promise((r) => setTimeout(r, 600));
+    for (let i = 0; Date.now() < until; i++) {
+        // Quick first checks, then back off: a whole lab polling every 0.6 s is a lot of requests.
+        await new Promise((r) => setTimeout(r, i < 5 ? 600 : 1500));
         let state;
         try { state = (await axios.get(route('problems.run.status', [props.problem.id, id]))).data; } catch { continue; }   // transient
         if (state.status === 'done') return state;

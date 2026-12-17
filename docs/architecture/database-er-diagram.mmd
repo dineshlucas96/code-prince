@@ -1,0 +1,145 @@
+%% CodePrince - Database ER diagram, from database/migrations (MySQL 8 in production, SQLite locally / in tests)
+%% Solid line  = foreign key constraint declared in a migration
+%% Dotted line = logical relationship used by the models, but NO database constraint
+erDiagram
+    users {
+        bigint id PK
+        string name
+        string email UK
+        timestamp email_verified_at
+        string password "bcrypt (hashed cast)"
+        string remember_token
+        string avatar_image
+        boolean is_admin "kept in sync with role"
+        string role "admin | faculty | student (indexed)"
+        string reg_no UK "students"
+        string faculty_id UK "faculty"
+        string dept
+        tinyint year
+        string section
+        string phone
+    }
+    courses {
+        bigint id PK
+        string code UK
+        string name
+        text description
+        boolean is_active
+    }
+    course_user {
+        bigint course_id PK, FK
+        bigint user_id PK, FK "enrolment"
+    }
+    course_faculty {
+        bigint id PK
+        bigint course_id FK
+        bigint user_id FK "faculty"
+        string dept "nullable = all"
+        tinyint year "nullable = all"
+        string section "nullable = all"
+    }
+    faculty_student {
+        bigint faculty_id PK, FK
+        bigint student_id PK, FK
+    }
+    topics {
+        bigint id PK
+        string name UK
+        bigint course_id FK "no DB constraint"
+    }
+    problems {
+        bigint id PK
+        string name UK
+        text description
+        string tc_parameters
+        bigint difficulty_id FK "no DB constraint"
+        bigint course_id FK "no DB constraint"
+        boolean is_published
+        int time_limit_ms
+        int memory_limit_kb
+    }
+    difficulties {
+        bigint id PK
+        string difficulty
+    }
+    related_topics {
+        bigint problem_id FK "no DB constraint, no PK"
+        bigint topic_id FK "no DB constraint, no PK"
+    }
+    similar_problems {
+        bigint problem1_id FK "no DB constraint"
+        bigint problem2_id FK "no DB constraint"
+    }
+    examples {
+        bigint id PK
+        bigint problem_id FK
+        text input
+        text output
+        text explaination
+    }
+    hints {
+        bigint id PK
+        bigint problem_id FK
+        tinyint hint_number
+        tinytext brief
+    }
+    constraints {
+        bigint id PK
+        bigint problem_id FK
+        text constraint
+    }
+    scaffholdings {
+        bigint id PK
+        bigint problem_id FK
+        tinyint language_id
+        text scaffholding "starter code"
+    }
+    testcases {
+        bigint id PK
+        bigint problem_id FK "no DB constraint"
+        text testcase "stdin"
+        text expected_output
+        boolean is_trivial "true = visible sample"
+    }
+    submissions {
+        bigint id PK
+        bigint user_id FK
+        bigint problem_id FK
+        text code
+        tinyint language_id
+        string status "queued, processing, right, wrong, error, tle"
+        text error
+        text errorneous_tc
+        text expected_output
+        int passed_count
+        int total_count
+        int runtime_ms
+    }
+    explored_problems {
+        bigint user_id FK "no DB constraint, no PK"
+        bigint problem_id FK "no DB constraint, no PK"
+        string status "attempted | solved"
+    }
+
+    users ||--o{ course_user : "enrolled in"
+    courses ||--o{ course_user : "has students"
+    courses ||--o{ course_faculty : "assigned to"
+    users ||--o{ course_faculty : "faculty handles"
+    users ||--o{ faculty_student : "faculty maps"
+    users ||--o{ faculty_student : "student mapped"
+    users ||--o{ submissions : "submits"
+    problems ||--o{ submissions : "judged for"
+    problems ||--o{ examples : "has"
+    problems ||--o{ hints : "has"
+    problems ||--o{ constraints : "has"
+    problems ||--o{ scaffholdings : "has"
+    courses ||..o{ topics : "groups"
+    courses ||..o{ problems : "contains"
+    difficulties ||..o{ problems : "rates"
+    problems ||..o{ testcases : "has"
+    problems ||..o{ related_topics : "tagged"
+    topics ||..o{ related_topics : "tags"
+    problems ||..o{ similar_problems : "problem1"
+    problems ||..o{ similar_problems : "problem2"
+    users ||..o{ explored_problems : "progress"
+    problems ||..o{ explored_problems : "tracked"

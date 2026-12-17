@@ -1,0 +1,31 @@
+%% CodePrince - Queue and background worker architecture.
+flowchart TB
+    classDef impl fill:#1e1b4b,stroke:#8b5cf6,color:#e5e7ff,stroke-width:2px
+    classDef prop fill:#0c2a4d,stroke:#38bdf8,color:#e0f2fe,stroke-dasharray:6 4
+    classDef fut fill:#1f2937,stroke:#6b7280,color:#9ca3af,stroke-dasharray:2 4
+    classDef actor fill:#312e81,stroke:#c4b5fd,color:#ffffff,stroke-width:2px
+    classDef risk fill:#3b1020,stroke:#f43f5e,color:#ffe4e6,stroke-width:2px
+    SUB["POST submit / run<br/>validated, throttled"]:::impl
+    subgraph QS["Redis queues · proposed split by priority"]
+        direction LR
+        QE["exam"]:::prop
+        QR["submit"]:::prop
+        QRUN["run"]:::prop
+        QM["mail"]:::prop
+        QF[("failed_jobs")]:::impl
+    end
+    subgraph WK["Dispatch workers · scale with --queue order"]
+        direction LR
+        W1["Worker A<br/>exam,submit,run"]:::impl
+        W2["Worker B<br/>run,submit"]:::impl
+        W3["Mail worker"]:::prop
+    end
+    J0["Judge0 batch API<br/>poll every 0.4 s, up to 90 s"]:::impl
+    RES[("MySQL verdicts<br/>Redis run result, 10 min")]:::impl
+    ALERT["Alert when queue wait is above target"]:::prop
+    SUB --> QS
+    QS -->|"pop job"| WK
+    WK -->|"batch submit + poll"| J0
+    WK -->|"write verdict"| RES
+    WK -.->|"on failure"| QF
+    QS -.-> ALERT

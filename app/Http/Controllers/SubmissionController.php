@@ -26,7 +26,8 @@ class SubmissionController extends Controller
 
         $id = (string) \Illuminate\Support\Str::uuid();
         Cache::put(RunSamplesJob::key($id), ['status' => 'queued', 'user_id' => $request->user()->id, 'problem_id' => $problem->id], 600);
-        RunSamplesJob::dispatch($id, $problem->id, (int) $data['language_id'], $data['code'], array_map('strval', $data['inputs']));
+        RunSamplesJob::dispatch($id, $problem->id, (int) $data['language_id'], $data['code'], array_map('strval', $data['inputs']))
+            ->onQueue(config('judge.queues.run'));
 
         return response()->json(['id' => $id, 'status' => 'queued'], 202);
     }
@@ -62,7 +63,8 @@ class SubmissionController extends Controller
             $user->exploredProblems()->attach($problem->id, ['status' => 'attempted', 'created_at' => now(), 'updated_at' => now()]);
         }
 
-        SubmitAndCheckAllTestcasesJob::dispatch($data['code'], $problem->id, (int) $data['language_id'], $submission->id);
+        SubmitAndCheckAllTestcasesJob::dispatch($data['code'], $problem->id, (int) $data['language_id'], $submission->id)
+            ->onQueue(config('judge.queues.submit'));
 
         return response()->json($this->present($submission, $problem), 202);
     }

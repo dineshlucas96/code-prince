@@ -1,0 +1,70 @@
+%% CodePrince - Authentication, session and role-based access flow (routes/auth.php, routes/web.php, app/Http/Middleware, Roster service)
+sequenceDiagram
+    autonumber
+    actor Admin
+    actor User as Student / Faculty
+    participant B as Browser (Vue + Inertia)
+    participant L as Laravel (web middleware)
+    participant S as Session store (file driver)
+    participant DB as MySQL
+    participant M as Gmail SMTP
+
+    rect rgba(99,102,241,0.15)
+    Note over Admin,M: 1 · Account provisioning (there is NO public registration route)
+    Admin->>B: Upload faculty / student sheet (.xlsx or .csv)
+    B->>L: POST /admin/students/import  (middleware: auth, admin)
+    L->>DB: Roster creates user: role set by server,<br/>random 10-char password stored hashed
+    L->>M: Mail AccountCreated (temporary password + login link)
+    M-->>User: Email with credentials
+    end
+
+    rect rgba(59,130,246,0.15)
+    Note over User,M: 2 · Login
+    User->>B: Open /login
+    B->>L: GET /login  (middleware: guest)
+    L-->>B: Auth/Login page
+    User->>B: Submit email + password
+    B->>L: POST /login  (LoginRequest)
+    L->>L: Rate limit: 5 failed attempts per email + IP
+    L->>DB: Auth::attempt(email, password) - bcrypt check
+    alt credentials valid
+        L->>S: Regenerate session id
+        L-->>B: 302 to intended URL or /dashboard<br/>+ session cookie
+    else invalid or throttled
+        L-->>B: Validation error (auth.failed or auth.throttle)
+    end
+    end
+
+    rect rgba(139,92,246,0.15)
+    Note over User,DB: 3 · Role-aware landing and every later request
+    B->>L: GET /dashboard (cookie)
+    L->>S: StartSession loads session,<br/>auth middleware resolves user
+    L->>DB: Load user (role)
+    alt role = admin
+        L-->>B: redirect /admin  (route group: auth + admin)
+    else role = faculty
+        L-->>B: redirect /faculty  (route group: auth + role:faculty,admin)
+    else role = student
+        L-->>B: Dashboard page: enrolled courses only
+    end
+    B->>L: Any protected route
+    alt wrong role
+        L-->>B: 403 Not allowed for your role / Admins only
+    else student opens a problem
+        L->>DB: canAccessProblem: enrolled,<br/>course active, problem published
+        L-->>B: 200, or 403 not enrolled in this course
+    end
+    end
+
+    rect rgba(59,130,246,0.12)
+    Note over User,M: 4 · Password reset and logout
+    User->>B: Open forgot-password page
+    B->>L: POST /forgot-password (guest)
+    L->>M: Reset link email
+    User->>B: POST /reset-password with token
+    L->>DB: Store new hashed password
+    User->>B: Logout
+    B->>L: POST /logout
+    L->>S: Invalidate session + regenerate CSRF token
+    L-->>B: 302 to /
+    end

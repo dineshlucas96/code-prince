@@ -27,7 +27,8 @@ services:
 
   queue:                       # runs submissions; raise --scale queue=N if the queue backs up
     <<: *app
-    command: php artisan queue:work redis --sleep=1 --tries=1 --timeout=120
+    # submit first, then run, then default (jobs queued before JUDGE_QUEUE_* was set)
+    command: php artisan queue:work redis --queue=submit,run,default --sleep=1 --tries=1 --timeout=120
     healthcheck: { disable: true }   # the image's web healthcheck doesn't apply to a worker
     volumes: [app-storage:/app/storage]
 

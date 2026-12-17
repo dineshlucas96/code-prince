@@ -1,0 +1,48 @@
+name: codeprince
+# MACHINE A (application, trusted): web (HTTPS) + queue workers + MySQL + Redis.
+# Judge0 is NOT here: it runs on Machine B (docker-compose.judge.yml) and is reached over a private link.
+#   cp deploy/.env.production.example .env.production   (fill it in; set JUDGE0_URL to Machine B's private address)
+#   docker compose -f docker-compose.app.yml --env-file .env.production up -d --build
+# One-VM fallback: use docker-compose.prod.yml instead.
+x-app: &app
+  build: .
+  image: codeprince-app
+  env_file: .env.production
+  restart: unless-stopped
+  depends_on: [mysql, redis]
+
+services:
+  web:
+    <<: *app
+    environment: { RUN_MIGRATIONS: "1" }
+    ports: ["80:80", "443:443"]
+    volumes: [caddy-data:/data, caddy-config:/config, app-storage:/app/storage]
+
+  queue:                       # sends jobs to Judge0 over HTTP and waits; it runs no student code itself
+    <<: *app
+    # submit first, then run, then default. Each worker holds one job while Judge0 runs it, so the number
+    # of workers is the number of runs in flight: keep it near the judge's usable cores (raise with --scale queue=N).
+    command: php artisan queue:work redis --queue=submit,run,default --sleep=1 --tries=1 --timeout=120
+    deploy: { replicas: 6 }
+    healthcheck: { disable: true }
+    volumes: [app-storage:/app/storage]
+
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    # buffer pool sized for an 8 GB machine shared with PHP and Redis; revisit after the load test
+    command: ["--innodb-buffer-pool-size=1G", "--performance-schema=OFF", "--max-connections=150"]
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes: [mysql-data:/var/lib/mysql]
+
+  redis:                       # queues, sessions, cache. Never evict: a dropped key is a lost job or a logged-out student.
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction", "--requirepass", "${REDIS_PASSWORD}"]
+    volumes: [redis-data:/data]
+
+volumes: { caddy-data: {}, caddy-config: {}, app-storage: {}, mysql-data: {}, redis-data: {} }

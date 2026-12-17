@@ -1,0 +1,39 @@
+%% CodePrince - Recommended production architecture for 300 concurrent students on VPS machines.
+%% purple solid = IMPLEMENTED today | blue dashed = PROPOSED | grey dotted = FUTURE
+flowchart TB
+    classDef impl fill:#1e1b4b,stroke:#8b5cf6,color:#e5e7ff,stroke-width:2px
+    classDef prop fill:#0c2a4d,stroke:#38bdf8,color:#e0f2fe,stroke-dasharray:6 4
+    classDef fut fill:#1f2937,stroke:#6b7280,color:#9ca3af,stroke-dasharray:2 4
+    classDef actor fill:#312e81,stroke:#c4b5fd,color:#ffffff,stroke-width:2px
+    classDef risk fill:#3b1020,stroke:#f43f5e,color:#ffe4e6,stroke-width:2px
+    U(["300 students · faculty · admins"]):::actor
+    CF["Cloudflare free plan<br/>DNS, TLS, static cache, DDoS shield"]:::prop
+    subgraph V1["VPS 1 · APPLICATION · trusted zone"]
+        direction TB
+        PX["Reverse proxy<br/>FrankenPHP / Caddy"]:::impl
+        APP["Laravel 10 + Inertia<br/>stateless modular monolith"]:::impl
+        DIS["Dispatch workers<br/>queue:work, HTTP only"]:::impl
+        RD[("Redis<br/>queues + cache + sessions")]:::prop
+        DB[("MySQL 8<br/>local, nightly dump off-site")]:::impl
+    end
+    subgraph V2["VPS 2 · EXECUTION · untrusted zone, no DB credentials, no app secrets"]
+        direction TB
+        J0["Judge0 API"]:::impl
+        JW["Judge0 workers<br/>isolate sandbox, cgroup limits"]:::impl
+        JD[("Judge0 Postgres + Redis")]:::impl
+    end
+    EXT["Free object storage / external video host<br/>course videos and files"]:::fut
+    MON["Uptime Kuma + Sentry free tier<br/>queue-depth alert"]:::prop
+    BK["Off-site backup bucket"]:::prop
+    U --> CF --> PX --> APP
+    APP -->|"SQL"| DB
+    APP -->|"sessions, cache, dispatch"| RD
+    RD -->|"pop job"| DIS
+    DIS -->|"batch submit + poll over private link"| J0
+    DIS -->|"verdicts"| DB
+    J0 --> JW
+    J0 --> JD
+    U -.->|"videos, large files"| EXT
+    DB -.-> BK
+    V1 -.-> MON
+    V2 -.-> MON
