@@ -11,7 +11,7 @@
     --line: 225 231 241;
     --fg: 15 23 42;
     --fg-muted: 71 85 105;
-    --fg-faint: 130 145 165;
+    --fg-faint: 100 116 139;
     --brand: 30 64 175;          /* deep royal blue */
     --brand-hover: 23 49 140;
     --gold: 184 146 46;          /* used sparingly: accents only */
@@ -30,8 +30,8 @@
     --bg-layer3: 32 45 72;
     --line: 35 48 76;
     --fg: 241 245 249;
-    --fg-muted: 176 188 207;
-    --fg-faint: 118 132 156;
+    --fg-muted: 190 201 218;
+    --fg-faint: 148 163 184;
     --brand: 96 140 250;
     --brand-hover: 126 164 255;
     --gold: 212 175 55;
@@ -44,7 +44,7 @@
 
 @layer base {
     html { @apply antialiased; }
-    body { @apply bg-app text-fg font-sans text-sm; }
+    body { @apply bg-app text-fg font-sans text-[15px] leading-relaxed; }
     ::selection { background: rgb(var(--brand) / 0.3); }
     * { scrollbar-width: thin; scrollbar-color: rgb(var(--bg-layer3)) transparent; }
     *::-webkit-scrollbar { width: 8px; height: 8px; }

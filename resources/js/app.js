@@ -1,4 +1,7 @@
 import './bootstrap';
+import '@fontsource-variable/inter';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
 import '../css/app.css';
 
 import { createApp, h } from 'vue';

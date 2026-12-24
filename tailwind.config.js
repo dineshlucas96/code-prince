@@ -14,7 +14,7 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ["Inter", "Figtree", ...defaultTheme.fontFamily.sans],
+                sans: ["Inter Variable", "Inter", "Figtree", ...defaultTheme.fontFamily.sans],
                 mono: ["JetBrains Mono", "Menlo", "Consolas", ...defaultTheme.fontFamily.mono],
             },
             colors: {
