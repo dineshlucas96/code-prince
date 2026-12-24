@@ -4,43 +4,47 @@
 
 /* ---------- Theme tokens (RGB triplets so Tailwind opacity modifiers work) ---------- */
 :root {
-    --bg-app: 240 240 240;
+    --bg-app: 255 255 255;
     --bg-layer1: 255 255 255;
-    --bg-layer2: 243 244 246;
-    --bg-layer3: 229 231 235;
-    --line: 229 231 235;
-    --fg: 38 38 38;
-    --fg-muted: 90 90 90;
-    --fg-faint: 140 140 140;
-    --brand: 255 161 22;
-    --brand-hover: 240 140 0;
-    --easy: 0 175 155;
-    --medium: 255 184 0;
-    --hard: 239 71 67;
-    --ok: 44 187 93;
-    --danger: 239 71 67;
-    --info: 10 132 255;
+    --bg-layer2: 244 247 252;
+    --bg-layer3: 232 238 248;
+    --line: 225 231 241;
+    --fg: 15 23 42;
+    --fg-muted: 71 85 105;
+    --fg-faint: 100 116 139;
+    --brand: 30 64 175;          /* deep royal blue */
+    --brand-hover: 23 49 140;
+    --gold: 184 146 46;          /* used sparingly: accents only */
+    --easy: 5 150 105;
+    --medium: 202 138 4;
+    --hard: 220 38 38;
+    --ok: 22 163 74;
+    --danger: 220 38 38;
+    --info: 37 99 235;
     color-scheme: light;
 }
 .dark {
-    --bg-app: 26 26 26;
-    --bg-layer1: 40 40 40;
-    --bg-layer2: 54 54 54;
-    --bg-layer3: 70 70 70;
-    --line: 62 62 62;
-    --fg: 239 241 246;
-    --fg-muted: 190 194 202;
-    --fg-faint: 130 134 142;
-    --easy: 0 184 163;
-    --medium: 255 192 30;
-    --hard: 255 55 95;
-    --ok: 44 187 93;
+    --bg-app: 9 14 26;
+    --bg-layer1: 15 23 41;
+    --bg-layer2: 22 32 54;
+    --bg-layer3: 32 45 72;
+    --line: 35 48 76;
+    --fg: 241 245 249;
+    --fg-muted: 190 201 218;
+    --fg-faint: 148 163 184;
+    --brand: 96 140 250;
+    --brand-hover: 126 164 255;
+    --gold: 212 175 55;
+    --easy: 52 211 153;
+    --medium: 250 204 21;
+    --hard: 248 113 113;
+    --ok: 74 222 128;
     color-scheme: dark;
 }
 
 @layer base {
     html { @apply antialiased; }
-    body { @apply bg-app text-fg font-sans text-sm; }
+    body { @apply bg-app text-fg font-sans text-[15px] leading-relaxed; }
     ::selection { background: rgb(var(--brand) / 0.3); }
     * { scrollbar-width: thin; scrollbar-color: rgb(var(--bg-layer3)) transparent; }
     *::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -50,10 +54,11 @@
 
 @layer components {
     .card { @apply bg-layer1 border border-line rounded-xl; }
+    .gold-rule { @apply block h-0.5 w-10 rounded-full bg-gold; }
 
     .btn { @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition
         focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 disabled:opacity-50 disabled:cursor-not-allowed select-none; }
-    .btn-primary { @apply btn bg-brand text-black hover:bg-brand-hover; }
+    .btn-primary { @apply btn bg-brand text-white hover:bg-brand-hover; }
     .btn-success { @apply btn bg-ok text-white hover:brightness-110; }
     .btn-secondary { @apply btn bg-layer2 text-fg hover:bg-layer3; }
     .btn-ghost { @apply btn text-muted hover:bg-layer2 hover:text-fg; }

@@ -22,7 +22,7 @@ const totals = computed(() => ({
     <AppLayout>
         <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
-                <h1 class="text-2xl font-bold tracking-tight">Hi, {{ name }} 👋</h1>
+                <h1 class="text-2xl font-bold tracking-tight">Hi, {{ name }}</h1>
                 <p class="mt-1 text-muted">
                     You have solved <span class="font-semibold text-fg">{{ totals.solved }}</span> of {{ totals.total }} problems across your courses.
                 </p>

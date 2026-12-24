@@ -1,6 +1,6 @@
 import { ref } from 'vue';
 
-const theme = ref(typeof localStorage !== 'undefined' ? localStorage.getItem('theme') || 'dark' : 'dark');
+const theme = ref(typeof localStorage !== 'undefined' ? localStorage.getItem('theme') || 'light' : 'light');
 
 export function useTheme() {
     const apply = (t) => {

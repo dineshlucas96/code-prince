@@ -14,7 +14,7 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ["Inter", "Figtree", ...defaultTheme.fontFamily.sans],
+                sans: ["Inter Variable", "Inter", "Figtree", ...defaultTheme.fontFamily.sans],
                 mono: ["JetBrains Mono", "Menlo", "Consolas", ...defaultTheme.fontFamily.mono],
             },
             colors: {
@@ -30,12 +30,13 @@ export default {
                 easy: v("easy"),
                 medium: v("medium"),
                 hard: v("hard"),
+                gold: v("gold"),
                 ok: v("ok"),
                 danger: v("danger"),
                 info: v("info"),
             },
             boxShadow: {
-                pop: "0 8px 30px rgb(0 0 0 / 0.25)",
+                pop: "0 12px 40px -12px rgb(15 23 42 / 0.18)",
             },
         },
     },

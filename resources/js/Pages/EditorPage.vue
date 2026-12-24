@@ -295,7 +295,7 @@ onBeforeUnmount(() => { mq.removeEventListener('change', onMq); clearTimeout(pol
                                             <button class="btn-secondary btn-sm" :disabled="busy" title="Run on the sample test cases (Ctrl + ')" @click="run">
                                                 <Icon :name="running ? 'loader' : 'play'" :size="13" :class="running && 'animate-spin'" /> Run
                                             </button>
-                                            <button class="btn-success btn-sm" :disabled="busy" title="Submit against all test cases (Ctrl + Enter)" @click="submit">
+                                            <button class="btn-primary btn-sm" :disabled="busy" title="Submit against all test cases (Ctrl + Enter)" @click="submit">
                                                 <Icon :name="submitting ? 'loader' : 'upload'" :size="13" :class="submitting && 'animate-spin'" /> Submit
                                             </button>
                                         </div>
