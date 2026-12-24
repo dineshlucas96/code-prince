@@ -12,9 +12,6 @@ defineProps({
     status: {
         type: String,
     },
-    avatarImage: {
-        type: String,
-    },
 });
 </script>
 
@@ -26,7 +23,6 @@ defineProps({
             <div class="space-y-6">
                 <div class="card p-5 sm:p-8">
                     <UpdateProfileInformationForm
-                        :avatar-url="avatarImage"
                         :must-verify-email="mustVerifyEmail"
                         :status="status"
                         class="max-w-xl"

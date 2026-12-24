@@ -13,9 +13,6 @@ defineProps({
     status: {
         type: String,
     },
-    avatarUrl: {
-        type: String,
-    }
 });
 
 const user = usePage().props.auth.user;
@@ -37,14 +34,6 @@ const form = useForm({
         </header>
 
         <form @submit.prevent="form.patch(route('profile.update'))" class="mt-6 space-y-6">
-            <div>
-                <InputLabel for="avatar" value="Avatar" />
-
-                <img :src="avatarUrl" alt="Avatar" width="130" height="130" class="rounded-full">
-
-                <InputError class="mt-2" :message="form.errors.avatar" />
-            </div>
-
             <div>
                 <InputLabel for="name" value="Name" />
 
