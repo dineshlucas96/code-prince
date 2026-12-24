@@ -26,8 +26,7 @@ def home(request: Request):
 @router.get("/profile", name="profile.edit")
 def edit(request: Request, user: User = Depends(current_user)):
     return render(request, "Profile/Edit", {
-        "mustVerifyEmail": False, "status": request.state.session.get("flash", {}).get("status"),
-        "avatarImage": user.avatar_image})
+        "mustVerifyEmail": False, "status": request.state.session.get("flash", {}).get("status")})
 
 
 @router.patch("/profile", name="profile.update")
