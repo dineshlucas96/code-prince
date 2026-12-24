@@ -19,18 +19,23 @@ x-judge0: &judge0
   depends_on: [judge-db, judge-redis]
 
 services:
+  caddy:                       # the only service with published ports
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment: { SERVER_NAME: "${SERVER_NAME:-:80}" }
+    ports: ["80:80", "443:443"]
+    volumes: [./deploy/Caddyfile:/etc/caddy/Caddyfile:ro, caddy-data:/data, caddy-config:/config]
+    depends_on: [web]
+
   web:
     <<: *app
     environment: { RUN_MIGRATIONS: "1" }
-    ports: ["80:80", "443:443"]
-    volumes: [caddy-data:/data, caddy-config:/config, app-storage:/app/storage]
 
   queue:                       # runs submissions; raise --scale queue=N if the queue backs up
     <<: *app
     # submit first, then run, then default (jobs queued before JUDGE_QUEUE_* was set)
-    command: php artisan queue:work redis --queue=submit,run,default --sleep=1 --tries=1 --timeout=120
+    command: python -m backend.manage worker --queues submit,run,default
     healthcheck: { disable: true }   # the image's web healthcheck doesn't apply to a worker
-    volumes: [app-storage:/app/storage]
 
   mysql:
     image: mysql:8.0
@@ -67,4 +72,4 @@ services:
     env_file: judge0.env
     command: ["bash", "-c", 'docker-entrypoint.sh --appendonly no --requirepass "$$REDIS_PASSWORD"']
 
-volumes: { caddy-data: {}, caddy-config: {}, app-storage: {}, mysql-data: {}, redis-data: {}, judge-db-data: {} }
+volumes: { caddy-data: {}, caddy-config: {}, mysql-data: {}, redis-data: {}, judge-db-data: {} }

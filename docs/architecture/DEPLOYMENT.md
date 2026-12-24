@@ -1,3 +1,5 @@
+> **Note:** this document was written for the earlier PHP/Laravel backend. The backend is now Python/FastAPI (`backend/`). Framework names, file paths and commands here are out of date; the [README](../../README.md) is current. The two-machine layout, judging flow and data model are unchanged.
+
 # CodePrince deployment
 
 Status labels: **IMPLEMENTED** (in the repository), **PARTIALLY IMPLEMENTED**, **PROPOSED**, **FUTURE**. See [SCALABILITY.md](SCALABILITY.md) for the reasoning behind the proposals.

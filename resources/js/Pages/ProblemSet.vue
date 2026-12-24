@@ -1,7 +1,7 @@
 <script setup>
 import { computed, reactive, watch } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
-import { route } from 'ziggy-js';
+import { route } from '@/route';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import StatusIcon from '@/Components/StatusIcon.vue';

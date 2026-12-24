@@ -1,3 +1,5 @@
+> **Note:** this document was written for the earlier PHP/Laravel backend. The backend is now Python/FastAPI (`backend/`). Framework names, file paths and commands here are out of date; the [README](../../README.md) is current. The two-machine layout, judging flow and data model are unchanged.
+
 # CodePrince architecture
 
 Reverse-engineered from the repository at commit `9d51348` (`kuga-2204/code-prince`). Every box and arrow in the diagrams below corresponds to code, configuration or migrations in that commit. Anything the README claims but the code does not show is flagged, and anything absent is listed under [Gaps](#gaps-and-unclear-details).

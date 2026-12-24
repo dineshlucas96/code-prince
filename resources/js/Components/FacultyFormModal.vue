@@ -2,7 +2,7 @@
 import { ref, watch } from 'vue';
 import { router, useForm } from '@inertiajs/vue3';
 import axios from 'axios';
-import { route } from 'ziggy-js';
+import { route } from '@/route';
 import Modal from './Modal.vue';
 import Icon from './Icon.vue';
 

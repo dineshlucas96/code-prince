@@ -1,6 +1,6 @@
 <script setup>
 import { Head, Link } from '@inertiajs/vue3';
-import { route } from 'ziggy-js';
+import { route } from '@/route';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import SolveCounts from '@/Components/SolveCounts.vue';
@@ -44,7 +44,7 @@ const cards = [
                     <tbody>
                         <tr v-for="r in leaders" :key="r.id" class="table-row">
                             <td class="td tabular-nums text-muted">{{ r.rank }}</td>
-                            <td class="td"><p class="font-medium">{{ r.name }}</p><p class="text-xs text-faint">{{ r.reg_no }} · {{ [r.dept, r.year && 'Yr ' + r.year, r.section].filter(Boolean).join(' · ') }}</p></td>
+                            <td class="td"><p class="font-medium">{{ r.name }}</p><p class="text-xs text-faint">{{ r.reg_no }} Â· {{ [r.dept, r.year && 'Yr ' + r.year, r.section].filter(Boolean).join(' Â· ') }}</p></td>
                             <SolveCounts :row="r" />
                         </tr>
                         <tr v-if="!leaders.length"><td colspan="6" class="td py-10 text-center text-muted">No students yet.</td></tr>

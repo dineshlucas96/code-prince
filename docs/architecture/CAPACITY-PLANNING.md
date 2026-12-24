@@ -1,3 +1,5 @@
+> **Note:** this document was written for the earlier PHP/Laravel backend. The backend is now Python/FastAPI (`backend/`). Framework names, file paths and commands here are out of date; the [README](../../README.md) is current. The two-machine layout, judging flow and data model are unchanged.
+
 # Capacity planning for 300 concurrent students
 
 Diagram: [300-user workload](workload-300-users.svg).

@@ -12,11 +12,17 @@ x-app: &app
   depends_on: [mysql, redis]
 
 services:
+  caddy:                       # the only service with published ports
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment: { SERVER_NAME: "${SERVER_NAME:-:80}" }
+    ports: ["80:80", "443:443"]
+    volumes: [./deploy/Caddyfile:/etc/caddy/Caddyfile:ro, caddy-data:/data, caddy-config:/config]
+    depends_on: [web]
+
   web:
     <<: *app
     environment: { RUN_MIGRATIONS: "1" }
-    ports: ["80:80", "443:443"]
-    volumes: [caddy-data:/data, caddy-config:/config, app-storage:/app/storage]
 
   # Two worker pools so Run (a student waiting at the editor) is never starved by a long Submit backlog:
   # each pool prefers its own queue and helps with the other only when idle.
@@ -24,22 +30,20 @@ services:
   # usable cores (raise with `up -d --scale queue-submit=N --scale queue-run=N`; needs Docker Compose v2).
   queue-submit:                # sends jobs to Judge0 over HTTP and waits; it runs no student code itself
     <<: *app
-    command: php artisan queue:work redis --queue=submit,run,default --sleep=1 --tries=1 --timeout=120
+    command: python -m backend.manage worker --queues submit,run,default
     deploy: { replicas: 4 }
     healthcheck: { disable: true }
-    volumes: [app-storage:/app/storage]
 
   queue-run:
     <<: *app
-    command: php artisan queue:work redis --queue=run,submit,default --sleep=1 --tries=1 --timeout=120
+    command: python -m backend.manage worker --queues run,submit,default
     deploy: { replicas: 2 }
     healthcheck: { disable: true }
-    volumes: [app-storage:/app/storage]
 
   mysql:
     image: mysql:8.0
     restart: unless-stopped
-    # buffer pool sized for an 8 GB machine shared with PHP and Redis; revisit after the load test
+    # buffer pool sized for an 8 GB machine shared with the app and Redis; revisit after the load test
     command: ["--innodb-buffer-pool-size=1G", "--performance-schema=OFF", "--max-connections=150"]
     environment:
       MYSQL_DATABASE: ${DB_DATABASE}
@@ -54,4 +58,4 @@ services:
     command: ["redis-server", "--appendonly", "yes", "--maxmemory", "512mb", "--maxmemory-policy", "noeviction", "--requirepass", "${REDIS_PASSWORD}"]
     volumes: [redis-data:/data]
 
-volumes: { caddy-data: {}, caddy-config: {}, app-storage: {}, mysql-data: {}, redis-data: {} }
+volumes: { caddy-data: {}, caddy-config: {}, mysql-data: {}, redis-data: {} }

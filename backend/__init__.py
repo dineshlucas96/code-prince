@@ -1,0 +1,1 @@
+"""Code Prince backend (FastAPI)."""

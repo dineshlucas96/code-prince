@@ -1,3 +1,5 @@
+> **Note:** this document was written for the earlier PHP/Laravel backend. The backend is now Python/FastAPI (`backend/`). Framework names, file paths and commands here are out of date; the [README](../../README.md) is current. The two-machine layout, judging flow and data model are unchanged.
+
 # CodePrince scalability and distributed infrastructure
 
 This document describes how CodePrince works **today** and how it can grow away from its single-VM deployment. It is a proposal built on the code in the repository (commit `9d51348`); nothing marked PROPOSED or FUTURE exists yet.

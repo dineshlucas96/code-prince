@@ -1,3 +1,5 @@
+> **Note:** this document was written for the earlier PHP/Laravel backend. The backend is now Python/FastAPI (`backend/`). Framework names, file paths and commands here are out of date; the [README](../../README.md) is current. The two-machine layout, judging flow and data model are unchanged.
+
 # Existing architecture (as found in the repository)
 
 Everything here comes from reading the source (routes, controllers, services, jobs, migrations, compose files), not only the README. Status labels: **IMPLEMENTED**, **PARTIALLY IMPLEMENTED**, **NOT PRESENT**. Nothing in this document is proposed; for proposals see [RECOMMENDED-ARCHITECTURE.md](RECOMMENDED-ARCHITECTURE.md).

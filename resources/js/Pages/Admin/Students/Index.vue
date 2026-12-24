@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { Head } from '@inertiajs/vue3';
-import { route } from 'ziggy-js';
+import { route } from '@/route';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import ImportPanel from '@/Components/ImportPanel.vue';
 import FilterBar from '@/Components/FilterBar.vue';
