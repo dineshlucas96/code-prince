@@ -1,0 +1,84 @@
+%% CodePrince - High-level system architecture (derived from code in this repository)
+%% Legend: purple = implemented | dashed amber = present but partial / unused | dashed grey = not implemented
+flowchart TB
+    classDef impl fill:#1e1b4b,stroke:#8b5cf6,color:#e5e7ff,stroke-width:1.5px
+    classDef data fill:#172554,stroke:#3b82f6,color:#e5e7ff,stroke-width:1.5px
+    classDef ext fill:#0f172a,stroke:#60a5fa,color:#dbeafe,stroke-width:1.5px
+    classDef actor fill:#312e81,stroke:#c4b5fd,color:#ffffff,stroke-width:2px
+    classDef partial fill:#2a1f0a,stroke:#f59e0b,color:#fde68a,stroke-dasharray:5 4
+    classDef missing fill:#1f2937,stroke:#6b7280,color:#9ca3af,stroke-dasharray:5 4
+
+    USERS(["Student &nbsp;|&nbsp; Faculty &nbsp;|&nbsp; Admin<br/>(no public signup: admin creates every account)"]):::actor
+
+    subgraph PRES["A · PRESENTATION LAYER (runs in the browser)"]
+        direction LR
+        VUE["Vue 3 + Inertia.js pages<br/>Auth · Dashboard · Course · ProblemSet<br/>EditorPage (Ace) · Progress<br/>Faculty Home/Course · Admin pages · Profile"]:::impl
+        LIB["Tailwind CSS · Ziggy routes · Axios<br/>Vite build"]:::impl
+    end
+
+    subgraph VM["ONE VM · Docker Compose (docker-compose.prod.yml)"]
+        direction TB
+        subgraph WEB["web container · FrankenPHP (Caddy + PHP 8.3)"]
+            direction TB
+            CADDY["Caddy<br/>HTTPS 80/443 · automatic certificate"]:::impl
+            subgraph APP["B + C · APPLICATION / BACKEND LAYER · Laravel 10"]
+                direction TB
+                MW["Middleware<br/>session · CSRF · auth · role / admin · throttle"]:::impl
+                CTRL["Controllers<br/>Auth · Problem · Course · Submission<br/>Progress · Faculty · Profile · Admin/*"]:::impl
+                SVC["Services<br/>Judge · Progress · Roster<br/>SpreadsheetReader · TestcaseCsv"]:::impl
+                MODELS["Eloquent models<br/>(data access layer)"]:::impl
+            end
+        end
+        subgraph QW["queue worker containers · php artisan queue:work redis"]
+            JOBS["RunSamplesJob<br/>SubmitAndCheckAllTestcasesJob"]:::impl
+        end
+        subgraph DATA["D · DATA LAYER"]
+            MYSQL[("MySQL 8<br/>application database")]:::data
+            REDIS[("Redis 7<br/>job queue")]:::data
+            CACHE[("Laravel file cache + file sessions<br/>shared app-storage volume")]:::data
+        end
+        subgraph J0["E · CODE EXECUTION · Judge0 CE 1.13.1 (internal network only)"]
+            direction TB
+            J0S["Judge0 server<br/>REST API :2358"]:::ext
+            J0W["Judge0 workers<br/>isolate sandbox"]:::ext
+            J0DB[("judge-db<br/>Postgres 16")]:::data
+            J0R[("judge-redis")]:::data
+        end
+    end
+
+    subgraph EXT["E · EXTERNAL SERVICES"]
+        SMTP["Gmail SMTP<br/>port 587 · temp passwords, reset links"]:::ext
+        ACME["Let's Encrypt<br/>certificate issuance"]:::ext
+    end
+
+    subgraph GAPS["Not wired in / not implemented"]
+        direction TB
+        SANC["Sanctum token API<br/>only GET /api/user exists; UI does not use it"]:::partial
+        TELE["Telescope<br/>registered only when APP_ENV=local"]:::partial
+        AVA["Avatar upload<br/>placeholder code: Storage::set with a fake URL, not functional"]:::partial
+        SCH["Task scheduler<br/>only telescope:prune is scheduled; no scheduler process in the compose file"]:::partial
+        WS["Live updates (Echo / WebSockets)<br/>commented out; UI polls instead"]:::missing
+        BAK["Automated backups<br/>README: not configured"]:::missing
+    end
+
+    USERS --> VUE
+    VUE -->|"HTTPS: page visits + Axios calls"| CADDY
+    CADDY -->|"php_server"| MW
+    MW --> CTRL
+    CTRL --> SVC
+    CTRL --> MODELS
+    SVC --> MODELS
+    MODELS -->|"SQL"| MYSQL
+    CTRL -->|"dispatch job"| REDIS
+    CTRL -->|"run state, 10 min"| CACHE
+    REDIS -->|"pop job"| JOBS
+    JOBS -->|"POST /submissions/batch, poll"| J0S
+    JOBS -->|"verdict, explored_problems"| MYSQL
+    JOBS -->|"run result"| CACHE
+    J0S --> J0R
+    J0S --> J0DB
+    J0W --> J0R
+    J0W --> J0DB
+    SVC -->|"SMTP: AccountCreated mail"| SMTP
+    CADDY -.->|"ACME"| ACME
+    EXT ~~~ GAPS

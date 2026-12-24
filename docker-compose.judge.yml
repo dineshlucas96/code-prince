@@ -1,0 +1,36 @@
+name: codeprince-judge
+# MACHINE B (judge, untrusted code): Judge0 server + workers + Judge0's own Postgres and Redis.
+# It holds NO application secrets: no .env.production, no database or app Redis credentials.
+#   cp deploy/judge0.env.example judge0.env   (fill it in; set AUTHN_TOKEN)
+#   JUDGE0_BIND=<this machine's PRIVATE ip> docker compose -f docker-compose.judge.yml up -d
+# Publish the port on the private interface only. Docker bypasses ufw for published ports, so never bind 0.0.0.0.
+# The VM needs cgroup v1 (see deploy/setup-vm.sh); then run deploy/firewall-judge.sh with Machine A's private IP.
+x-judge0: &judge0
+  image: judge0/judge0:1.13.1
+  env_file: judge0.env
+  privileged: true             # isolate sandbox needs it, which is why this runs on its own machine
+  restart: unless-stopped
+  depends_on: [judge-db, judge-redis]
+
+services:
+  server:
+    <<: *judge0
+    hostname: judge0
+    ports: ["${JUDGE0_BIND:?set JUDGE0_BIND to the private IP}:2358:2358"]
+  worker:
+    <<: *judge0
+    command: ["./scripts/workers"]
+    # about one per usable core; Java reserves 2 GB per run, so also check memory before raising this
+    deploy: { replicas: 4 }
+  judge-db:
+    image: postgres:16.2
+    restart: unless-stopped
+    env_file: judge0.env
+    volumes: [judge-db-data:/var/lib/postgresql/data]
+  judge-redis:
+    image: redis:7.2.4
+    restart: unless-stopped
+    env_file: judge0.env
+    command: ["bash", "-c", 'docker-entrypoint.sh --appendonly no --requirepass "$$REDIS_PASSWORD"']
+
+volumes: { judge-db-data: {} }

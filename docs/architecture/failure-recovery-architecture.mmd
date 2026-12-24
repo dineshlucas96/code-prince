@@ -1,0 +1,13 @@
+%% CodePrince - Failure handling and recovery.
+flowchart LR
+    classDef impl fill:#1e1b4b,stroke:#8b5cf6,color:#e5e7ff,stroke-width:2px
+    classDef prop fill:#0c2a4d,stroke:#38bdf8,color:#e0f2fe,stroke-dasharray:6 4
+    classDef fut fill:#1f2937,stroke:#6b7280,color:#9ca3af,stroke-dasharray:2 4
+    classDef actor fill:#312e81,stroke:#c4b5fd,color:#ffffff,stroke-width:2px
+    classDef risk fill:#3b1020,stroke:#f43f5e,color:#ffe4e6,stroke-width:2px
+    F1["Judge VPS down"]:::risk --> R1["Jobs fail via failed handler<br/>submission closed, student retries"]:::impl
+    F2["Worker crash or job timeout"]:::risk --> R2["Docker restart unless-stopped<br/>pending closed after 5 min"]:::impl
+    F3["Redis restart"]:::risk --> R3["AOF already on in prod; set no eviction<br/>lost Run results: student re-runs"]:::prop
+    F4["Web VPS down"]:::risk --> R4["Restore image on new VPS<br/>repoint DNS in Cloudflare"]:::prop
+    F5["Database loss or bad deploy"]:::risk --> R5["Restore dump, tested drill<br/>roll back previous image"]:::prop
+    R1 & R2 & R3 & R4 & R5 -.-> M["Detect: uptime check, queue depth, error tracking"]:::prop

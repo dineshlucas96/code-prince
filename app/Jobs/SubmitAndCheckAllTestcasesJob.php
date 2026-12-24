@@ -129,12 +129,14 @@ class SubmitAndCheckAllTestcasesJob implements ShouldQueue
             'runtime_ms' => $runtime,
         ]);
 
-        // explored_problems keeps one row per (student, problem): attempted -> solved (never back).
-        $row = DB::table('explored_problems')->where('user_id', $s->user_id)->where('problem_id', $s->problem_id);
+        // explored_problems keeps one row per (student, problem), enforced by a unique index:
+        // attempted -> solved (never back). Both writes are race-safe.
         if ($status === 'right') {
-            $row->exists()
-                ? $row->where('status', '!=', 'solved')->update(['status' => 'solved', 'updated_at' => now()])
-                : DB::table('explored_problems')->insert(['user_id' => $s->user_id, 'problem_id' => $s->problem_id, 'status' => 'solved', 'created_at' => now(), 'updated_at' => now()]);
+            DB::table('explored_problems')->upsert(
+                [['user_id' => $s->user_id, 'problem_id' => $s->problem_id, 'status' => 'solved', 'created_at' => now(), 'updated_at' => now()]],
+                ['user_id', 'problem_id'],
+                ['status', 'updated_at'],
+            );
         }
     }
 }

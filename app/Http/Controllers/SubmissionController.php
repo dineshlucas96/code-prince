@@ -8,7 +8,6 @@ use Illuminate\Support\Facades\Cache;
 use App\Models\Problem;
 use App\Models\Submission;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\Rule;
 
 class SubmissionController extends Controller
@@ -26,7 +25,8 @@ class SubmissionController extends Controller
 
         $id = (string) \Illuminate\Support\Str::uuid();
         Cache::put(RunSamplesJob::key($id), ['status' => 'queued', 'user_id' => $request->user()->id, 'problem_id' => $problem->id], 600);
-        RunSamplesJob::dispatch($id, $problem->id, (int) $data['language_id'], $data['code'], array_map('strval', $data['inputs']));
+        RunSamplesJob::dispatch($id, $problem->id, (int) $data['language_id'], $data['code'], array_map('strval', $data['inputs']))
+            ->onQueue(config('judge.queues.run'));
 
         return response()->json(['id' => $id, 'status' => 'queued'], 202);
     }
@@ -58,11 +58,14 @@ class SubmissionController extends Controller
             'total_count' => $problem->testcases()->count(),
         ]);
 
-        if (!$user->exploredProblems()->where('problems.id', $problem->id)->exists()) {
-            $user->exploredProblems()->attach($problem->id, ['status' => 'attempted', 'created_at' => now(), 'updated_at' => now()]);
-        }
+        // first attempt only: a concurrent submit (or an already-solved row) is left untouched
+        \Illuminate\Support\Facades\DB::table('explored_problems')->insertOrIgnore([
+            'user_id' => $user->id, 'problem_id' => $problem->id, 'status' => 'attempted',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
 
-        SubmitAndCheckAllTestcasesJob::dispatch($data['code'], $problem->id, (int) $data['language_id'], $submission->id);
+        SubmitAndCheckAllTestcasesJob::dispatch($data['code'], $problem->id, (int) $data['language_id'], $submission->id)
+            ->onQueue(config('judge.queues.submit'));
 
         return response()->json($this->present($submission, $problem), 202);
     }
@@ -111,11 +114,6 @@ class SubmissionController extends Controller
         ];
     }
 
-    private function sampleExpected(string $input, ?Problem $problem): ?string
-    {
-        return $problem?->testcases()->where('is_trivial', true)->where('testcase', $input)->value('expected_output');
-    }
-
     private function authorizeProblem(Request $request, Problem $problem): void
     {
         abort_unless($request->user()->canAccessProblem($problem), 403, 'You are not enrolled in this course.');
@@ -124,10 +122,5 @@ class SubmissionController extends Controller
     private function languageIds(): array
     {
         return collect(config('judge.languages'))->pluck('id')->all();
-    }
-
-    private function judgeHeaders(): array
-    {
-        return array_filter(['X-Auth-Token' => config('judge.auth_token')]);
     }
 }

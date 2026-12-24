@@ -1,0 +1,29 @@
+%% CodePrince - Distributed VPS deployment with a one-VPS fallback.
+flowchart LR
+    classDef impl fill:#1e1b4b,stroke:#8b5cf6,color:#e5e7ff,stroke-width:2px
+    classDef prop fill:#0c2a4d,stroke:#38bdf8,color:#e0f2fe,stroke-dasharray:6 4
+    classDef fut fill:#1f2937,stroke:#6b7280,color:#9ca3af,stroke-dasharray:2 4
+    classDef actor fill:#312e81,stroke:#c4b5fd,color:#ffffff,stroke-width:2px
+    classDef risk fill:#3b1020,stroke:#f43f5e,color:#ffe4e6,stroke-width:2px
+    subgraph OPTA["OPTION A · two or more VPS (recommended)"]
+        direction TB
+        A1["VPS 1 · app, MySQL, Redis<br/>4 vCPU / 8 GB reference"]:::prop
+        A2["VPS 2 · Judge0 + workers<br/>4 vCPU / 8 GB or larger reference"]:::prop
+        A1 <-->|"private network or WireGuard<br/>port 2358 only"| A2
+    end
+    subgraph OPTB["OPTION B · one VPS fallback"]
+        direction TB
+        B1["Single VPS · Docker Compose<br/>web, MySQL, Redis, Judge0"]:::impl
+        B2["Judge0 CPU capped with cgroup limits<br/>queue depth limited by throttles"]:::prop
+        B1 --- B2
+    end
+    subgraph OPTC["OPTION C · later split of the database"]
+        direction TB
+        C1["VPS 1 · app + Redis"]:::fut
+        C2["VPS 3 · MySQL + backups"]:::fut
+        C3["VPS 2 · Judge0"]:::fut
+        C1 --- C2
+        C1 --- C3
+    end
+    OPTB -->|"move Judge0 first"| OPTA
+    OPTA -->|"move MySQL when DB CPU is the bottleneck"| OPTC

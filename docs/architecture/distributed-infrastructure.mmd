@@ -1,0 +1,86 @@
+%% CodePrince - Proposed distributed production infrastructure (Stage 2 target). Cloud-neutral: any provider with these building blocks works.
+%% Status colours:  purple solid = IMPLEMENTED today | blue dashed = PROPOSED | grey dotted = FUTURE (Stage 3)
+%% Today ALL implemented parts run on ONE VM; the boundaries below show where they would be split.
+flowchart TB
+    classDef impl fill:#1e1b4b,stroke:#8b5cf6,color:#e5e7ff,stroke-width:2px
+    classDef prop fill:#0c2a4d,stroke:#38bdf8,color:#e0f2fe,stroke-dasharray:6 4
+    classDef fut fill:#1f2937,stroke:#6b7280,color:#9ca3af,stroke-dasharray:2 4
+    classDef actor fill:#312e81,stroke:#c4b5fd,color:#ffffff,stroke-width:2px
+
+    USERS(["Students · Faculty · Admins"]):::actor
+
+    subgraph EDGE["EDGE · public internet boundary"]
+        direction LR
+        CDN["CDN + WAF<br/>caches Vite build and media"]:::prop
+        LB["Load balancer, TLS<br/>health checks, auto-replace"]:::prop
+    end
+
+    OBJ[("Object storage<br/>course material, uploads<br/>build artifacts")]:::prop
+
+    subgraph APPNET["APPLICATION TIER · private network · stateless, scale out"]
+        direction LR
+        API1["Laravel API instance 1<br/>FrankenPHP · same Docker image"]:::prop
+        API2["Laravel API instance 2 … N"]:::prop
+        SCHED["Scheduler<br/>single instance"]:::prop
+    end
+
+    subgraph WORKNET["BACKGROUND TIER · private network · scale by queue depth"]
+        direction LR
+        QW["Judge dispatch workers<br/>queue:work redis<br/>RunSamplesJob · SubmitAndCheckAllTestcasesJob"]:::impl
+        BW["Background workers<br/>mail · analytics · reports"]:::prop
+    end
+
+    subgraph DATANET["DATA TIER · private network · never exposed to the internet"]
+        direction LR
+        DBP[("Managed MySQL primary<br/>automated backups + point-in-time recovery")]:::prop
+        DBR[("Read replica<br/>dashboards, reports")]:::fut
+        RC[("Redis · cache + sessions")]:::prop
+        RQ[("Redis · job queues")]:::impl
+        POOL["Connection pooling<br/>proxy in front of MySQL"]:::fut
+    end
+
+    subgraph EXECNET["EXECUTION TIER · isolated network · no route to data tier, no internet egress"]
+        direction LR
+        J0API["Judge0 API<br/>internal load balancer"]:::impl
+        JW1["Judge0 worker node 1<br/>isolate sandbox"]:::impl
+        JW2["Judge0 worker node 2 … N<br/>autoscaled on queue depth"]:::prop
+        J0DB[("Judge0 Postgres")]:::impl
+        J0R[("Judge0 Redis")]:::impl
+    end
+
+    subgraph OBS["OBSERVABILITY AND RELIABILITY"]
+        direction LR
+        LOGS["Central logs"]:::prop
+        MET["Metrics + dashboards<br/>CPU, DB, queue depth"]:::prop
+        ERR["Error tracking"]:::prop
+        UP["Uptime checks + alerts"]:::prop
+        BAK["Off-site backups<br/>restore drill"]:::prop
+    end
+
+    MAIL["Transactional email provider<br/>replaces Gmail SMTP"]:::prop
+
+    USERS --> CDN
+    CDN -->|"static assets"| OBJ
+    CDN -->|"dynamic requests"| LB
+    LB -->|"health-checked routing"| APPNET
+    APPNET -->|"SQL"| DBP
+    APPNET -->|"sessions, cache"| RC
+    APPNET -->|"dispatch jobs"| RQ
+    APPNET -.->|"uploads"| OBJ
+    RQ -->|"pop jobs"| WORKNET
+    WORKNET -->|"results, mail data"| DBP
+    QW -->|"batch submit + poll"| J0API
+    BW --> MAIL
+    J0API --> J0R
+    J0API --> J0DB
+    JW1 --> J0R
+    JW2 --> J0R
+    JW1 --> J0DB
+    JW2 --> J0DB
+    DBP -.->|"replication"| DBR
+    APPNET -.->|"reads"| DBR
+    POOL -.-> DBP
+    DBP --> BAK
+    APPNET --> OBS
+    WORKNET --> OBS
+    DATANET --> OBS

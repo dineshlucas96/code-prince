@@ -1,0 +1,66 @@
+%% CodePrince - Data flow between users, frontend, backend, queue, database and external services
+%% Four flows: A submit (judge all tests) · B run (samples / custom input) · C faculty and admin reports · D admin imports
+sequenceDiagram
+    autonumber
+    actor U as User
+    participant B as Browser<br/>(Vue + Axios)
+    participant L as Laravel web
+    participant Q as Redis queue
+    participant W as Queue worker
+    participant DB as MySQL
+    participant C as File cache
+    participant J as Judge0<br/>(isolate sandbox)
+    participant M as Gmail SMTP
+
+    rect rgba(99,102,241,0.16)
+    Note over U,M: A · Student submits code (full judging)
+    U->>B: Write code, click Submit
+    B->>L: POST /problems/id/submit (language, code)
+    L->>DB: Check enrolment, insert submission = queued
+    L->>Q: Dispatch SubmitAndCheckAllTestcasesJob
+    L-->>B: 202 + submission id
+    Q->>W: Job delivered
+    W->>DB: Status = processing, load ALL test cases (hidden too)
+    W->>J: POST /submissions/batch (code, stdin, limits)
+    loop every 0.4 s, up to 90 s
+        W->>J: GET /submissions/batch (poll)
+    end
+    J-->>W: status, stdout, stderr, time per test
+    W->>DB: Compare outputs, save verdict, passed_count, runtime
+    W->>DB: explored_problems = solved (on a pass)
+    loop Browser polls
+        B->>L: GET /submissions/id
+        L->>DB: Read status
+        L-->>B: Verdict (failing input shown only if it is a sample)
+    end
+    end
+
+    rect rgba(59,130,246,0.16)
+    Note over U,M: B · Student presses Run (sample or custom input, never hidden tests)
+    B->>L: POST /problems/id/run
+    L->>C: run:id = queued (10 min)
+    L->>Q: Dispatch RunSamplesJob
+    L-->>B: 202 + run id
+    Q->>W: Job delivered
+    W->>J: Batch run on the inputs
+    J-->>W: Outputs
+    W->>C: run:id = done + results
+    B->>L: GET /problems/id/run/runId (poll)
+    L->>C: Read state (owner only)
+    L-->>B: Results
+    end
+
+    rect rgba(139,92,246,0.16)
+    Note over U,M: C · Faculty / student / admin dashboards and reports
+    B->>L: GET dashboard, progress or report
+    L->>DB: Aggregate solved counts, rank, heat map
+    L-->>B: Inertia page props, or CSV download
+    end
+
+    rect rgba(59,130,246,0.12)
+    Note over U,M: D · Admin imports
+    B->>L: Upload student / faculty sheet or test-case CSV
+    L->>DB: Create or update users, courses, test cases
+    L->>M: Temporary password email (new accounts only)
+    L-->>B: Result page with row errors
+    end

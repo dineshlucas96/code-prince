@@ -1,0 +1,22 @@
+%% CodePrince - Workload model for 300 concurrent students. All figures are ASSUMPTIONS to be validated by load test.
+flowchart TB
+    classDef impl fill:#1e1b4b,stroke:#8b5cf6,color:#e5e7ff,stroke-width:2px
+    classDef prop fill:#0c2a4d,stroke:#38bdf8,color:#e0f2fe,stroke-dasharray:6 4
+    classDef fut fill:#1f2937,stroke:#6b7280,color:#9ca3af,stroke-dasharray:2 4
+    classDef actor fill:#312e81,stroke:#c4b5fd,color:#ffffff,stroke-width:2px
+    classDef risk fill:#3b1020,stroke:#f43f5e,color:#ffe4e6,stroke-width:2px
+    classDef note fill:#0b1020,stroke:#4f46e5,color:#c7d2fe
+    S["300 logged-in students"]:::actor
+    A["Scenario A · normal<br/>most reading, few runs"]:::prop
+    B["Scenario B · peak browsing<br/>dashboards and problem pages at once"]:::prop
+    C["Scenario C · submission spike<br/>most students submit in a short window"]:::risk
+    WEB["Web tier: PHP workers, MySQL connections, Redis"]:::impl
+    EXE["Execution tier: Judge0 workers x usable cores"]:::risk
+    NA["Web load dominates<br/>execution mostly idle"]:::note
+    NB["Web and DB load peaks<br/>cache dashboards and problem lists"]:::note
+    NC["Execution load dominates<br/>wait = students x tests x seconds / cores"]:::note
+    S --> A & B & C
+    A --> WEB --> NA
+    B --> WEB --> NB
+    C --> EXE --> NC
+    C -.->|"web stays responsive only if judging is on its own VPS"| WEB

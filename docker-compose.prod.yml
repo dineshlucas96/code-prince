@@ -27,7 +27,8 @@ services:
 
   queue:                       # runs submissions; raise --scale queue=N if the queue backs up
     <<: *app
-    command: php artisan queue:work redis --sleep=1 --tries=1 --timeout=120
+    # submit first, then run, then default (jobs queued before JUDGE_QUEUE_* was set)
+    command: php artisan queue:work redis --queue=submit,run,default --sleep=1 --tries=1 --timeout=120
     healthcheck: { disable: true }   # the image's web healthcheck doesn't apply to a worker
     volumes: [app-storage:/app/storage]
 
@@ -45,7 +46,7 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD}"]
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction", "--requirepass", "${REDIS_PASSWORD}"]
     volumes: [redis-data:/data]
 
   # ---- Judge0 (internal only: never published to the internet) ----

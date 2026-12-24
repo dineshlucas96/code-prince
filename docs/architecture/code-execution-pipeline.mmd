@@ -1,0 +1,71 @@
+%% CodePrince - Code execution pipeline: what exists today and what is proposed at each step
+%% purple solid = IMPLEMENTED | amber dashed = PARTIALLY IMPLEMENTED | blue dashed = PROPOSED | grey dotted = FUTURE
+flowchart TB
+    classDef impl fill:#1e1b4b,stroke:#8b5cf6,color:#e5e7ff,stroke-width:2px
+    classDef part fill:#2a1f0a,stroke:#f59e0b,color:#fde68a,stroke-dasharray:6 4
+    classDef prop fill:#0c2a4d,stroke:#38bdf8,color:#e0f2fe,stroke-dasharray:6 4
+    classDef fut fill:#1f2937,stroke:#6b7280,color:#9ca3af,stroke-dasharray:2 4
+    classDef data fill:#172554,stroke:#3b82f6,color:#e5e7ff,stroke-width:1.5px
+
+    subgraph S1["1 · CLIENT"]
+        direction LR
+        N1["Browser: EditorPage<br/>Submit (all tests) or Run (samples)"]:::impl
+    end
+
+    subgraph S2["2 to 4 · API TIER (never executes student code)"]
+        direction TB
+        N2["Validate and authorize<br/>language allow-list, max 65535 bytes<br/>enrolled and published problem<br/>throttle: 10 submits, 30 runs per min per user"]:::impl
+        N3[("Store submission = queued in MySQL<br/>Run state in cache, 10 min")]:::data
+        N4["Publish job to Redis<br/>one default queue today"]:::impl
+        N4b["Named queues with priority<br/>exam · submit · run"]:::prop
+    end
+
+    subgraph S5["5 · EXECUTION WORKERS (queue:work, scale with --scale)"]
+        direction TB
+        N5["Laravel queue worker<br/>timeout 110 to 120 s, tries 1"]:::impl
+        N5b["Autoscale workers on queue depth"]:::prop
+    end
+
+    subgraph S6["6 to 8 · JUDGE0 EXECUTION ENGINE (internal network)"]
+        direction TB
+        N6["Judge0 API<br/>POST /submissions/batch<br/>poll every 0.4 s, up to 90 s"]:::impl
+        N7["Judge0 workers: isolate sandbox<br/>per-problem CPU time and memory limit<br/>server-wide MAX CPU, wall, memory"]:::impl
+        N7b["More Judge0 worker nodes<br/>on separate VMs"]:::prop
+        N7c["Strip internet egress and isolate network<br/>from the data tier"]:::prop
+    end
+
+    subgraph S9["9 to 10 · RESULT (verdict written by the worker, browser polls)"]
+        direction TB
+        N9["Compare output, save verdict<br/>passed_count, runtime<br/>mark explored_problems = solved"]:::impl
+        N10["Browser polls GET /submissions/id<br/>or run/runId"]:::impl
+        N10b["Push result to the browser<br/>WebSocket instead of polling"]:::fut
+    end
+
+    subgraph FH["FAILURE HANDLING AND OBSERVABILITY"]
+        direction TB
+        F1["failed handler marks submission = error<br/>pending over 5 min closed when viewed"]:::impl
+        F2["Judge0 down: caught, user told to retry<br/>MAX_QUEUE_SIZE 2000 absorbs bursts"]:::impl
+        F3["Retries with backoff<br/>dead-letter review of failed_jobs"]:::prop
+        F4["Queue dashboard and alerts<br/>queue depth, wait time, failure rate"]:::prop
+        F5["Scheduled sweeper closes stuck submissions<br/>instead of waiting for a page view"]:::prop
+    end
+
+    N1 -->|"POST /problems/id/submit or run"| N2
+    N2 --> N3
+    N3 --> N4
+    N4 -.-> N4b
+    N4 -->|"job"| N5
+    N4b -.-> N5
+    N5 -.-> N5b
+    N5 -->|"HTTP, internal"| N6
+    N6 --> N7
+    N7 -.-> N7b
+    N7 -.-> N7c
+    N7 -->|"status, stdout, time return to the worker"| N9
+    N9 --> N10
+    N10 -.-> N10b
+    N5 --> F1
+    N5 --> F2
+    F1 -.-> F3
+    F3 -.-> F4
+    F1 -.-> F5
