@@ -14,7 +14,7 @@
     {{-- Apply the saved theme before first paint to avoid a flash --}}
     <script>
         (function () {
-            var t = localStorage.getItem('theme') || 'dark';
+            var t = localStorage.getItem('theme') || 'light';
             if (t === 'dark') document.documentElement.classList.add('dark');
         })();
     </script>
