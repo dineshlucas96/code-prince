@@ -1,3 +1,5 @@
+> **Note:** this document was written for the earlier PHP/Laravel backend. The backend is now Python/FastAPI (`backend/`). Framework names, file paths and commands here are out of date; the [README](../../README.md) is current. The two-machine layout, judging flow and data model are unchanged.
+
 # Cost analysis
 
 No prices are quoted because plans and billing change; check the provider page before committing. Free-tier terms below were looked up on 2026-12-16 and change often.

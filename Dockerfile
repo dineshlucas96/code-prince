@@ -1,31 +1,25 @@
-# ---- php dependencies ----
-FROM composer:2 AS vendor
-WORKDIR /app
-COPY composer.json composer.lock ./
-RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --ignore-platform-reqs
-COPY . .
-RUN composer dump-autoload --no-dev --optimize
-
 # ---- frontend build ----
 FROM node:20-alpine AS assets
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
-# the JS imports Ziggy straight from vendor/
-COPY --from=vendor /app/vendor/tightenco /app/vendor/tightenco
 RUN npm run build
 
-# ---- runtime: FrankenPHP = Caddy (automatic HTTPS) + PHP ----
-FROM dunglas/frankenphp:1-php8.3
-RUN install-php-extensions pdo_mysql zip bcmath opcache pcntl redis
-ENV SERVER_NAME=:80
+# ---- runtime: FastAPI on uvicorn (HTTPS is handled by the Caddy service in the compose files) ----
+FROM python:3.12-slim
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 WORKDIR /app
-COPY --from=vendor /app /app
-COPY --from=assets /app/public/build /app/public/build
-COPY deploy/Caddyfile /etc/caddy/Caddyfile
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+COPY backend ./backend
+COPY public ./public
+COPY --from=assets /app/public/build ./public/build
 COPY deploy/entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh && mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache \
-    && chown -R www-data:www-data storage bootstrap/cache
+RUN chmod +x /entrypoint.sh && useradd --system --no-create-home app
+USER app
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/up', timeout=4)"
 ENTRYPOINT ["/entrypoint.sh"]
-CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]
+CMD ["sh", "-c", "exec uvicorn backend.main:app --host 0.0.0.0 --port 8000 --workers ${WEB_WORKERS:-4} --proxy-headers --forwarded-allow-ips='*'"]

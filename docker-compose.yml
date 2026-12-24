@@ -1,6 +1,6 @@
 # Local code-execution stack for Code Prince (Judge0 CE).
 #   docker compose up -d      -> API on http://localhost:2358
-# Laravel runs on the host (php artisan serve / composer dev) and talks to JUDGE0_URL.
+# The app runs on the host (uvicorn backend.main:app) and talks to JUDGE0_URL.
 x-judge0: &judge0
   image: judge0/judge0:1.13.1
   env_file: docker/judge0.conf

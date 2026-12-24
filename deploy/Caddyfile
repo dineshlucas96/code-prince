@@ -1,15 +1,5 @@
-{
-	frankenphp {
-		# "Run" holds a PHP thread while it waits for the judge, so allow many more than the default (2 x CPUs)
-		num_threads 48
-		max_threads 48
-	}
-	order php_server before file_server
-}
-
 # SERVER_NAME is your domain (https, certificate is automatic) or ":80" for plain http
-{$SERVER_NAME} {
-	root * /app/public
+{$SERVER_NAME::80} {
 	encode zstd gzip
-	php_server
+	reverse_proxy web:8000
 }

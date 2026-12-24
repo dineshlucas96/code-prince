@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
-import { route } from 'ziggy-js';
+import { route } from '@/route';
 import ApplicationLogo from '@/Components/ApplicationLogo.vue';
 import Icon from '@/Components/Icon.vue';
 import ThemeToggle from '@/Components/ThemeToggle.vue';

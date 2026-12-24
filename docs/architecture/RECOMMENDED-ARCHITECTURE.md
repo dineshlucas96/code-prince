@@ -1,3 +1,5 @@
+> **Note:** this document was written for the earlier PHP/Laravel backend. The backend is now Python/FastAPI (`backend/`). Framework names, file paths and commands here are out of date; the [README](../../README.md) is current. The two-machine layout, judging flow and data model are unchanged.
+
 # Recommended architecture for 300 concurrent students
 
 Diagrams: [recommended production](recommended-production-architecture.svg) · [VPS deployment](vps-deployment-architecture.svg) · [queue and workers](queue-worker-architecture.svg) · [execution pipeline](code-execution-pipeline.svg) · [failure handling](failure-recovery-architecture.svg).

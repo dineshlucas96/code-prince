@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import axios from 'axios';
 import { Head, Link } from '@inertiajs/vue3';
-import { route } from 'ziggy-js';
+import { route } from '@/route';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import SplitPane from '@/Components/SplitPane.vue';
 import Icon from '@/Components/Icon.vue';

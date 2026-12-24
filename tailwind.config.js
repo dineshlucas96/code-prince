@@ -7,7 +7,7 @@ const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 export default {
     darkMode: "class",
     content: [
-        "./resources/views/**/*.blade.php",
+        "./backend/inertia.py",
         "./resources/js/**/*.vue",
         "./resources/js/**/*.js",
     ],
