@@ -131,7 +131,7 @@ def test_faculty_scope_and_report(browser, make):
     home = client.page("/faculty")["props"]["courses"]
     assert home[0]["students"] == 2 and home[0]["classes"] == ["CSE Yr 2 Sec A"]
     props = client.page(f"/faculty/courses/{mine.id}?dept=CSE")["props"]
-    assert props["summary"]["count"] == 1 and props["students"]["total"] == 1
+    assert len(props["activity"]["people"]) == 1 and props["students"]["total"] == 1
 
 
 def test_progress_rank_within_course(browser, make):

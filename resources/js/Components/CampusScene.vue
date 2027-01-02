@@ -9,6 +9,8 @@
 const lit = (n) => (n * 7919 + 13) % 11 < 4;
 const delay = (n) => ({ animationDelay: `${500 + ((n * 37) % 23) * 90}ms` });
 
+defineProps({ wide: Boolean });      // wide: carries the corridors on far past both ends, for a low banner
+
 const FLOORS = [176, 234, 292, 350];
 const rooms = [];
 let n = 0;
@@ -33,6 +35,10 @@ const FRONDS = ['M0 0C-14-26-44-34-70-14-46-20-22-12 0 0', 'M0 0C14-26 44-34 70-
             <linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--scene-lit-edge)" /><stop offset="1" stop-color="var(--scene-wall-dim)" /></linearGradient>
             <linearGradient id="spill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd91a" stop-opacity=".5" /><stop offset="1" stop-color="#ffd91a" stop-opacity="0" /></linearGradient>
             <linearGradient id="beam"><stop offset="0" stop-color="#fff3a6" stop-opacity=".55" /><stop offset="1" stop-color="#fff3a6" stop-opacity="0" /></linearGradient>
+            <pattern v-for="[id, x] in [['far-l', -644], ['far-r', 1160]]" :id="id" :key="id" :x="x" y="164" width="60" height="58" patternUnits="userSpaceOnUse">
+                <rect width="60" height="58" fill="var(--scene-corridor)" /><rect y="12" width="34" height="30" fill="var(--scene-glass-deep)" /><rect x="44" width="6" height="58" fill="var(--scene-pillar)" />
+                <rect y="42" width="60" height="16" fill="var(--scene-wall-a)" /><rect width="60" height="10" fill="var(--scene-shade)" /><rect y="42" width="60" height="3" fill="var(--scene-lit-edge)" />
+            </pattern>
         </defs>
 
         <!-- sky -->
@@ -43,20 +49,28 @@ const FRONDS = ['M0 0C-14-26-44-34-70-14-46-20-22-12 0 0', 'M0 0C14-26 44-34 70-
         <g class="cloud" fill="var(--scene-cloud)" opacity="var(--scene-cloud-near)"><path d="M1160 40q8-30 42-28 16-30 54-20 34-18 56 12 40-4 46 36z" /><path d="M250 74q6-24 34-22 14-24 44-16 28-14 44 10 32-4 38 28z" /></g>
         <g class="cloud slow" fill="var(--scene-cloud)" opacity="var(--scene-cloud-far)"><path d="M-150 60q6-20 30-18 12-20 38-14 24-12 40 8 28-2 32 24z" /><path d="M1390 88q6-20 30-18 12-20 38-14 24-12 40 8 28-2 32 24z" /></g>
 
+        <g v-if="wide">
+            <template v-for="[x, id] in [[-4000, 'far-l'], [1160, 'far-r']]" :key="id">
+                <rect :x="x" y="142" width="4440" height="22" fill="url(#face)" /><rect :x="x" y="164" width="4440" height="256" :fill="`url(#${id})`" />
+                <rect :x="x" y="400" width="4440" height="22" fill="var(--scene-hedge)" /><rect :x="x" y="420" width="4440" height="90" fill="var(--scene-ground)" /><rect :x="x" y="506" width="4440" height="94" fill="var(--scene-road)" />
+                <path :d="`M${x} 452h4440`" stroke="var(--scene-kerb)" stroke-width="9" /><path :d="`M${x} 452h4440`" stroke="#ffd91a" stroke-width="9" stroke-dasharray="26 26" />
+            </template>
+        </g>
+
         <!-- trees behind -->
-        <path d="M-400 400q60-70 130-40 40-60 110-20 70-60 150 0 60-40 110 10l0 90h-500zM1500 360q50-60 120-20 60-60 130-10 80-50 150 30 60-10 100 40v80h-500z" fill="var(--scene-trees)" />
+        <path v-if="!wide" d="M-400 400q60-70 130-40 40-60 110-20 70-60 150 0 60-40 110 10l0 90h-500zM1500 360q50-60 120-20 60-60 130-10 80-50 150 30 60-10 100 40v80h-500z" fill="var(--scene-trees)" />
 
         <!-- corridors -->
-        <g v-for="x in [-700, 1144]" :key="x">
+        <g v-for="x in wide ? [] : [-700, 1144]" :key="x">
             <rect :x="x" y="150" width="1156" height="270" fill="var(--scene-corridor)" />
             <rect :x="x" y="142" width="1156" height="22" fill="url(#face)" />
         </g>
         <g v-for="r in rooms" :key="r.n">
-            <rect :x="r.x" :y="r.y" width="34" height="30" fill="var(--scene-glass-deep)" />
+            <rect v-if="!wide" :x="r.x" :y="r.y" width="34" height="30" fill="var(--scene-glass-deep)" />
             <rect v-if="lit(r.n)" class="glow night" :style="delay(r.n)" :x="r.x" :y="r.y" width="34" height="30" fill="#ffd91a" />
-            <rect :x="r.x + 44" :y="r.y - 12" width="6" height="58" fill="var(--scene-pillar)" />
+            <rect v-if="!wide" :x="r.x + 44" :y="r.y - 12" width="6" height="58" fill="var(--scene-pillar)" />
         </g>
-        <template v-for="x in [-700, 1144]" :key="x">
+        <template v-for="x in wide ? [] : [-700, 1144]" :key="x">
             <g v-for="y in FLOORS" :key="y">
                 <rect :x="x" :y="y + 30" width="1156" height="26" fill="url(#wall)" /><rect :x="x" :y="y + 30" width="1156" height="3" fill="var(--scene-lit-edge)" />
             </g>
@@ -93,7 +107,7 @@ const FRONDS = ['M0 0C-14-26-44-34-70-14-46-20-22-12 0 0', 'M0 0C14-26 44-34 70-
         </g>
 
         <!-- road, and the college bus on its evening run -->
-        <rect x="-700" y="506" width="3000" height="94" fill="var(--scene-road)" /><path d="M-700 548h3000" stroke="var(--scene-dash)" stroke-width="3" stroke-dasharray="46 34" />
+        <rect x="-700" y="506" width="3000" height="94" fill="var(--scene-road)" /><path :d="wide ? 'M-4000 548h9600' : 'M-700 548h3000'" stroke="var(--scene-dash)" stroke-width="3" stroke-dasharray="46 34" />
 
         <!-- porch -->
         <rect x="652" y="322" width="296" height="126" fill="var(--scene-glass-deep)" />

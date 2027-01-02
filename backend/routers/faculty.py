@@ -2,13 +2,13 @@
 import re
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..db import get_db, now
 from ..deps import accessible_course_ids, find, roles
 from ..inertia import page_number, paginate, render
-from ..models import Course, CourseFaculty, Problem, User
+from ..models import Course, CourseFaculty, User
 from ..services import progress
 
 router = APIRouter(prefix="/faculty")
@@ -28,12 +28,12 @@ def home(request: Request, user: User = Depends(staff), db: Session = Depends(ge
             if a.course_id == course.id:
                 parts = [a.dept, f"Yr {a.year}" if a.year else None, f"Sec {a.section}" if a.section else None]
                 classes.append(" ".join(filter(None, parts)) or "All students")
+        rows = progress.with_counts(db, list(db.scalars(mine)), course.id)
+        activity = progress.class_activity(db, course.id, rows)
         courses.append({
-            "id": course.id, "code": course.code, "name": course.name, "description": course.description,
-            "students": db.scalar(select(func.count()).select_from(mine.subquery())),
-            "problems": db.scalar(select(func.count()).select_from(Problem).where(
-                Problem.course_id == course.id, Problem.is_published.is_(True))),
-            "classes": classes,
+            "id": course.id, "code": course.code, "name": course.name, "classes": classes,
+            "students": len(rows), "problems": len(activity["problems"]), "worked": activity["worked"],
+            "counts": activity["counts"], "people": activity["people"], "stuck": activity["stuck"],
         })
     return render(request, "Faculty/Home", {"courses": courses})
 
@@ -51,18 +51,17 @@ def _rows(request: Request, db: Session, user: User, course: Course):
 def course_dashboard(request: Request, course_id: int, user: User = Depends(staff), db: Session = Depends(get_db)):
     course = find(db, Course, course_id)
     rows, base, filters = _rows(request, db, user, course)
+    # Searching narrows the table only; the class picture stays whole.
+    whole = rows
+    if "search" in filters:
+        scope = {k: v for k, v in filters.items() if k != "search"}
+        whole = progress.board(db, progress.apply_filters(base, scope), course.id)
     page, per_page = page_number(request), 25
-    totals = {level: sum(r[level] for r in rows) for level in progress.LEVELS}
     return render(request, "Faculty/Course", {
         "course": {"id": course.id, "code": course.code, "name": course.name},
         "students": paginate(request, rows[(page - 1) * per_page:page * per_page], len(rows), page, per_page),
-        "summary": {
-            "count": len(rows), "active": sum(r["total"] > 0 for r in rows),
-            "avg": round(totals["total"] / len(rows), 1) if rows else 0,
-            "easy": totals["easy"], "medium": totals["medium"], "hard": totals["hard"],
-            "problems": progress.problem_totals(db, course.id),
-        },
-        "top": rows[:5], "filters": filters, "options": progress.filter_options(db, base),
+        "activity": progress.class_activity(db, course.id, whole),
+        "filters": filters, "options": progress.filter_options(db, base),
     })
 
 

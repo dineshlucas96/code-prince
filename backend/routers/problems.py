@@ -24,6 +24,17 @@ def difficulties(db: Session) -> dict[int, dict]:
     return {d.id: jsonable(d) for d in db.scalars(select(Difficulty).order_by(Difficulty.id))}
 
 
+def next_problem(problems: list[Problem], mine: dict[int, str], ready: set[int]) -> dict | None:
+    """What to do next: something already started, otherwise the first one not solved. Skips problems nobody can pass yet."""
+    left = [p for p in problems if mine.get(p.id) != "solved" and p.id in ready]
+    pick = next((p for p in left if mine.get(p.id) == "attempted"), left[0] if left else None)
+    return pick and {"id": pick.id, "name": pick.name, "started": mine.get(pick.id) == "attempted"}
+
+
+def with_test_cases(db: Session, problem_ids: list[int]) -> set[int]:
+    return set(db.scalars(select(Testcase.problem_id).where(Testcase.problem_id.in_(problem_ids)).distinct()))
+
+
 def topics_of(db: Session, problem_ids: list[int]) -> dict[int, list[dict]]:
     out: dict[int, list[dict]] = {}
     query = (select(related_topics.c.problem_id, Topic.id, Topic.name)
@@ -47,18 +58,23 @@ def dashboard(request: Request, user: User = Depends(current_user), db: Session 
     if user.role == "faculty":
         return redirect(request, "/faculty")
 
-    solved = {pid for pid, status in statuses(db, user).items() if status == "solved"}
+    mine = statuses(db, user)
+    solved = {pid for pid, status in mine.items() if status == "solved"}
     courses = []
     query = select(Course).where(Course.id.in_(accessible_course_ids(db, user))).order_by(Course.code)
     for course in db.scalars(query):
-        ids = set(db.scalars(select(Problem.id).where(Problem.course_id == course.id, Problem.is_published.is_(True))))
+        problems = list(db.scalars(select(Problem).where(
+            Problem.course_id == course.id, Problem.is_published.is_(True)).order_by(Problem.id)))
+        ids = [p.id for p in problems]
         courses.append({"id": course.id, "code": course.code, "name": course.name, "description": course.description,
-                        "total": len(ids), "solved": len(ids & solved)})
+                        "total": len(ids), "solved": sum(i in solved for i in ids),
+                        "problems": [{"id": p.id, "name": p.name, "status": mine.get(p.id)} for p in problems],
+                        "next": next_problem(problems, mine, with_test_cases(db, ids))})
 
     recent = db.execute(select(Submission, Problem.name).join(Problem, Problem.id == Submission.problem_id)
                         .where(Submission.user_id == user.id)
-                        .order_by(Submission.created_at.desc(), Submission.id.desc()).limit(8))
-    return render(request, "Dashboard", {"courses": courses, "recent": [
+                        .order_by(Submission.created_at.desc(), Submission.id.desc()).limit(5))
+    return render(request, "Dashboard", {"courses": courses, "days": progress.heatmap(db, user, days=6), "recent": [
         {"id": s.id, "problem_id": s.problem_id, "language_id": s.language_id, "status": s.status,
          "created_at": s.created_at, "solved": s.problem_id in solved,
          "problem": {"id": s.problem_id, "name": name}} for s, name in recent]})
@@ -107,10 +123,15 @@ def course_page(request: Request, course_id: int, user: User = Depends(current_u
              for p in problems}
     linked = topics_of(db, list(cards))
 
+    solved_by, ready = progress.solved_by_class(db, list(cards)), with_test_cases(db, list(cards))
+    for pid, card in cards.items():
+        card.update(solved_by=solved_by.get(pid, 0))
+
     topics = [{**jsonable(t), "problems": [cards[p] for p in cards if any(x["id"] == t.id for x in linked.get(p, []))]}
               for t in db.scalars(select(Topic).where(Topic.course_id == course.id).order_by(Topic.name))]
     return render(request, "Course", {
         "course": {"id": course.id, "code": course.code, "name": course.name, "description": course.description},
+        "next": next_problem([p for p in problems if p.is_published], mine, ready),
         "topics": topics, "untopiced": [card for pid, card in cards.items() if pid not in linked]})
 
 
@@ -118,7 +139,7 @@ def course_page(request: Request, course_id: int, user: User = Depends(current_u
 def problem_set(request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
     course_ids = accessible_course_ids(db, user)
     params = request.query_params
-    filters = {k: params[k] for k in ("course", "difficulty", "topic", "search") if params.get(k)}
+    filters = {k: params[k] for k in ("course", "difficulty", "topic", "search", "status") if params.get(k)}
 
     query = select(Problem).where(Problem.course_id.in_(course_ids))
     if user.role != "admin":
@@ -132,14 +153,23 @@ def problem_set(request: Request, user: User = Depends(current_user), db: Sessio
     if "search" in filters:
         query = query.where(Problem.name.contains(filters["search"], autoescape=True))
 
+    # The tabs count what the other filters leave, so the numbers always add up to what is listed.
+    mine = statuses(db, user)
+    groups = {"solved": [], "tried": [], "todo": []}
+    for pid in db.scalars(query.with_only_columns(Problem.id)):
+        groups[{"solved": "solved", "attempted": "tried"}.get(mine.get(pid), "todo")].append(pid)
+    counts = {name: len(ids) for name, ids in groups.items()}
+    if filters.get("status") in groups:
+        query = query.where(Problem.id.in_(groups[filters["status"]]))
+
     page, per_page = page_number(request), 20
     total = db.scalar(select(func.count()).select_from(query.subquery()))
     problems = list(db.scalars(query.order_by(Problem.id).limit(per_page).offset((page - 1) * per_page)))
     ids = [p.id for p in problems]
-    mine, levels, linked = statuses(db, user), difficulties(db), topics_of(db, ids)
+    levels, linked, solved_by = difficulties(db), topics_of(db, ids), progress.solved_by_class(db, ids)
     owners = courses_by_id(db, {p.course_id for p in problems})
     rows = [{**jsonable(p), "difficulty": levels.get(p.difficulty_id), "course": owners.get(p.course_id),
-             "topics": linked.get(p.id, []), "status": mine.get(p.id)} for p in problems]
+             "topics": linked.get(p.id, []), "status": mine.get(p.id), "solved_by": solved_by.get(p.id, 0)} for p in problems]
 
     courses = []
     for course in db.scalars(select(Course).where(Course.id.in_(course_ids)).order_by(Course.code)):
@@ -148,7 +178,7 @@ def problem_set(request: Request, user: User = Depends(current_user), db: Sessio
 
     return render(request, "ProblemSet", {
         "problems": paginate(request, rows, total, page, per_page), "courses": courses,
-        "difficulties": list(levels.values()), "filters": filters})
+        "difficulties": list(levels.values()), "filters": filters, "counts": counts})
 
 
 @router.get("/problems/{problem_id}", name="problems.show")

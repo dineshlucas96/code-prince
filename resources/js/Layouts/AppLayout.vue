@@ -89,6 +89,7 @@ onBeforeUnmount(() => vv?.removeEventListener('resize', fit));
             </div>
         </header>
 
+        <slot name="banner" />
         <main :class="full ? 'min-h-0 flex-1' : 'enter mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 sm:pb-20 sm:pt-10'">
             <slot />
         </main>

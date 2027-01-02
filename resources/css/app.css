@@ -125,6 +125,20 @@
     .tab-on { @apply text-fg after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-brand; }
     .tab-on::after { animation: widen 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
 
+    /* A window of the college building. Lit: done or at work. Half: begun. Dark: not yet. Alert: stuck. */
+    .pane { @apply relative inline-block h-7 w-6 shrink-0 rounded-[2px] border-2; border-color: var(--scene-shade); background: var(--scene-glass); }
+    .pane::after { content: ''; position: absolute; inset: 0 calc(50% - 1px); background: var(--scene-shade); }
+    .pane-lit { background: #ffd91a; border-color: #c99f00; }
+    .pane-half { background: linear-gradient(var(--scene-glass) 55%, #ffd91a 55%); }
+    .pane-alert { background: linear-gradient(var(--scene-glass) 55%, #ffd91a 55%); border-color: rgb(var(--danger)); box-shadow: 0 0 0 1px rgb(var(--danger)); }
+    .pane-lit::after { background: #c99f00; }
+    .pane-alert::after { background: rgb(var(--danger)); }
+
+    /* The building itself: a yellow roof band, then floors of windows with a white ledge under each */
+    .building { @apply overflow-hidden rounded-t-lg border-t-[10px]; border-color: #f2c500; background: var(--scene-corridor); }
+    .ledge { height: 0.7rem; background: linear-gradient(var(--scene-lit-edge) 30%, var(--scene-wall-a) 30%); }
+    .kerb { height: 0.5rem; background: repeating-linear-gradient(90deg, #ffd91a 0 1.1rem, #2b303b 1.1rem 2.2rem); }
+
     .io { @apply whitespace-pre-wrap break-words rounded-lg bg-layer2 px-3 py-2 font-mono text-[13px] leading-6; }
 }
 
