@@ -1,7 +1,6 @@
 import './bootstrap';
-import '@fontsource-variable/anek-latin';
-import '@fontsource/jetbrains-mono/400.css';
-import '@fontsource/jetbrains-mono/500.css';
+import '@fontsource-variable/source-sans-3';
+import '@fontsource-variable/source-code-pro';
 import '../css/app.css';
 
 import { createApp, h } from 'vue';

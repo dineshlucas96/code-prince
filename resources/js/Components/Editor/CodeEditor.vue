@@ -36,7 +36,7 @@ onMounted(() => {
         theme: aceTheme(theme.value),
         value: props.modelValue,
         fontSize: props.fontSize,
-        fontFamily: '"JetBrains Mono", Menlo, Consolas, monospace',
+        fontFamily: '"Source Code Pro Variable", Menlo, Consolas, monospace',
         showPrintMargin: false,
         useWorker: false,          // no syntax-check workers; keeps the bundle simple
         tabSize: 4,

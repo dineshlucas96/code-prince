@@ -45,7 +45,7 @@ const find = async (p) => { f.search = p.reg_no || p.name; await nextTick(); tab
             <div>
                 <p class="code-tag">{{ course.code }}</p>
                 <h1 class="page-title mt-1">{{ course.name }}</h1>
-                <p v-if="total" class="mt-1 text-muted sm:text-lg">{{ activity.worked }} of {{ count(total, 'student') }} submitted something this week</p>
+                <p v-if="total" class="mt-1 text-muted sm:text-lg">{{ activity.worked }} of {{ count(total, 'student') }} submitted this week</p>
             </div>
             <a :href="reportUrl" class="btn-secondary"><Icon name="download" :size="17" /> Download report</a>
         </div>

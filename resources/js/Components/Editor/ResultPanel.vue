@@ -23,7 +23,7 @@ const meta = computed(() => (props.submission ? statusMeta(props.submission.stat
     <div v-if="kind === 'run' && run">
         <div v-if="run.error" class="rounded-lg bg-danger/10 p-3">
             <p class="mb-1 text-sm font-semibold text-danger">{{ run.title || 'Error' }}</p>
-            <pre class="whitespace-pre-wrap break-words font-mono text-[13px] text-danger/90">{{ run.error }}</pre>
+            <pre class="whitespace-pre-wrap break-words font-mono text-[14px] text-danger/90">{{ run.error }}</pre>
         </div>
         <template v-else>
             <p class="mb-3 text-lg font-semibold" :class="heading === 'Some cases failed' ? 'text-danger' : 'text-ok'">
@@ -41,7 +41,7 @@ const meta = computed(() => (props.submission ? statusMeta(props.submission.stat
             </div>
             <div v-if="cases[active]" class="space-y-3">
                 <div v-if="cases[active].error" class="rounded-lg bg-danger/10 p-3">
-                    <pre class="whitespace-pre-wrap break-words font-mono text-[13px] text-danger">{{ cases[active].error }}</pre>
+                    <pre class="whitespace-pre-wrap break-words font-mono text-[14px] text-danger">{{ cases[active].error }}</pre>
                 </div>
                 <div v-for="[label, val] in [['Input', cases[active].input], ['Output', cases[active].output], ['Expected', cases[active].expected]]" :key="label">
                     <template v-if="val != null && !(label === 'Output' && cases[active].error)">
@@ -74,7 +74,7 @@ const meta = computed(() => (props.submission ? statusMeta(props.submission.stat
                 :color="submission.status === 'right' ? 'bg-ok' : 'bg-fg/60'" />
 
             <div v-if="submission.error" class="mt-3 rounded-lg bg-danger/10 p-3">
-                <pre class="max-h-48 overflow-auto whitespace-pre-wrap break-words font-mono text-[13px] text-danger">{{ submission.error }}</pre>
+                <pre class="max-h-48 overflow-auto whitespace-pre-wrap break-words font-mono text-[14px] text-danger">{{ submission.error }}</pre>
             </div>
 
             <div v-if="submission.status === 'wrong'" class="mt-3 space-y-3">

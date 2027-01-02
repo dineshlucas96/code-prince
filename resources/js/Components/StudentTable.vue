@@ -21,7 +21,7 @@ defineEmits(['edit']);
                 <tbody>
                     <tr v-for="s in students.data" :key="s.id" class="ruled hover:bg-layer2/60">
                         <td class="td tabular-nums text-muted" data-l="Rank">{{ s.rank }}</td>
-                        <td class="td font-mono text-[13px]">{{ s.reg_no }}</td>
+                        <td class="td font-mono text-[14px]">{{ s.reg_no }}</td>
                         <td class="td cell-main"><p class="font-medium">{{ s.name }}</p><p class="truncate text-xs text-faint">{{ s.email }}</p></td>
                         <td class="td text-muted">{{ s.dept }}</td>
                         <td class="td text-muted" data-l="Year">{{ s.year }}</td>

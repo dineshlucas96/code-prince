@@ -43,7 +43,7 @@ const destroy = async (p) => (await ask({ title: `Delete ${p.name}?`, text: 'Its
                 <tbody>
                     <tr v-for="p in problems.data" :key="p.id" class="ruled">
                         <td class="td cell-main"><Link :href="route('admin.problems.edit', p.id)" class="font-medium hover:text-brand">{{ p.name }}</Link></td>
-                        <td class="td font-mono text-[13px] text-muted">{{ p.course?.code }}</td>
+                        <td class="td font-mono text-[14px] text-muted">{{ p.course?.code }}</td>
                         <td class="td"><DifficultyBadge :name="p.difficulty?.difficulty" /></td>
                         <td class="td text-right" data-l="Tests">
                             <Link :href="route('admin.problems.testcases', p.id)" class="tabular-nums hover:text-brand" :class="p.testcases_count ? 'text-muted' : 'font-medium text-danger'">

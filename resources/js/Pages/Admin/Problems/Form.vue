@@ -68,7 +68,7 @@ const section = 'border-t-2 border-rule pt-5';
     <Head :title="editing ? 'Edit problem' : 'New problem'" />
     <AdminLayout :title="editing ? 'Edit problem' : 'New problem'" :subtitle="editing ? p.name : null">
         <template #actions>
-            <Link :href="route('admin.problems.index')" class="btn-ghost btn-sm">Cancel</Link>
+            <Link :href="route('admin.problems.index')" class="btn-ghost btn-sm max-sm:!hidden">Cancel</Link>
             <button class="btn-primary btn-sm" :disabled="form.processing" @click="save">{{ editing ? 'Save changes' : 'Create problem' }}</button>
         </template>
 
@@ -151,7 +151,7 @@ const section = 'border-t-2 border-rule pt-5';
                     <div class="mb-2 flex flex-wrap gap-1">
                         <button v-for="[label, title, [o, c]] in tools" :key="title" type="button" :title="title" class="btn-secondary btn-sm font-mono" @click="wrap(o, c)">{{ label }}</button>
                     </div>
-                    <textarea ref="area" v-model="form.description" rows="12" class="input font-mono text-[13px]" aria-label="Problem statement (HTML)" placeholder="<p>You are given an integer <code>n</code>…</p>" required></textarea>
+                    <textarea ref="area" v-model="form.description" rows="12" class="input font-mono text-[14px]" aria-label="Problem statement (HTML)" placeholder="<p>You are given an integer <code>n</code>…</p>" required></textarea>
                 </template>
                 <div v-else class="prose-problem min-h-[16rem] rounded-lg border border-line bg-layer2/40 p-4" v-html="form.description || '<p class=\'text-faint\'>Nothing to preview yet.</p>'"></div>
                 <p v-if="err('description')" class="field-error">{{ err('description') }}</p>
@@ -169,8 +169,8 @@ const section = 'border-t-2 border-rule pt-5';
                         <div class="mb-2 flex items-center justify-between"><span class="font-medium">Example {{ i + 1 }}</span>
                             <button type="button" class="btn-ghost btn-sm hover:!text-danger" @click="del(form.examples, i)">Remove</button></div>
                         <div class="grid gap-3 sm:grid-cols-2">
-                            <div><label class="label" :for="`ex-${i}-input`">Input</label><textarea :id="`ex-${i}-input`" v-model="ex.input" rows="3" class="input font-mono text-[13px]" required></textarea><p v-if="err(`examples.${i}.input`)" class="field-error">{{ err(`examples.${i}.input`) }}</p></div>
-                            <div><label class="label" :for="`ex-${i}-output`">Output</label><textarea :id="`ex-${i}-output`" v-model="ex.output" rows="3" class="input font-mono text-[13px]" required></textarea></div>
+                            <div><label class="label" :for="`ex-${i}-input`">Input</label><textarea :id="`ex-${i}-input`" v-model="ex.input" rows="3" class="input font-mono text-[14px]" required></textarea><p v-if="err(`examples.${i}.input`)" class="field-error">{{ err(`examples.${i}.input`) }}</p></div>
+                            <div><label class="label" :for="`ex-${i}-output`">Output</label><textarea :id="`ex-${i}-output`" v-model="ex.output" rows="3" class="input font-mono text-[14px]" required></textarea></div>
                             <div class="sm:col-span-2"><label class="label" :for="`ex-${i}-explaination`">Explanation <span class="font-normal text-faint">(optional)</span></label><input :id="`ex-${i}-explaination`" v-model="ex.explaination" class="input" /></div>
                         </div>
                     </div>
@@ -185,7 +185,7 @@ const section = 'border-t-2 border-rule pt-5';
                         <button type="button" class="btn-secondary btn-sm" @click="add(form.constraints, '')"><Icon name="plus" :size="14" /> Add</button></div>
                     <div class="space-y-2">
                         <div v-for="(c, i) in form.constraints" :key="i" class="flex gap-2">
-                            <input v-model="form.constraints[i]" class="input font-mono text-[13px]" placeholder="1 <= n <= 10^5" />
+                            <input v-model="form.constraints[i]" class="input font-mono text-[14px]" placeholder="1 <= n <= 10^5" />
                             <button type="button" class="btn-ghost btn-icon hover:!text-danger" aria-label="Remove constraint" @click="del(form.constraints, i)"><Icon name="x" :size="15" /></button>
                         </div>
                         <p v-if="!form.constraints.length" class="text-sm text-muted">None added.</p>
@@ -213,7 +213,7 @@ const section = 'border-t-2 border-rule pt-5';
                         {{ l.name }}<span v-if="!form.scaffolds[l.id]" class="font-normal opacity-75"> (empty)</span>
                     </button>
                 </div>
-                <textarea v-model="form.scaffolds[lang]" rows="10" spellcheck="false" class="input font-mono text-[13px]" aria-label="Starter code"></textarea>
+                <textarea v-model="form.scaffolds[lang]" rows="10" spellcheck="false" class="input font-mono text-[14px]" aria-label="Starter code"></textarea>
             </section>
 
             <!-- test cases (new problems only) -->

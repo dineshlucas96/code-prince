@@ -27,7 +27,7 @@ const list = (names) => (names.length > 4 ? `${names.slice(0, 4).join(', ')} and
     <AppLayout>
         <template #banner>
             <CampusBanner title="My courses"
-                :text="everyone.size ? `${worked.size} of ${count(everyone.size, 'student')} submitted something this week` : ''" />
+                :text="everyone.size ? `${worked.size} of ${count(everyone.size, 'student')} submitted this week` : ''" />
         </template>
 
         <div v-if="courses.length" class="grid gap-x-14 gap-y-12 lg:grid-cols-[1.7fr_1fr]">

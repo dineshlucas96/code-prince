@@ -241,7 +241,7 @@ onBeforeUnmount(() => { mq.removeEventListener('change', onMq); clearTimeout(pol
                                     <h2 class="mb-2 font-semibold">Constraints</h2>
                                     <ul class="space-y-1">
                                         <li v-for="(c, i) in problem.constraints" :key="c.id ?? i"
-                                            class="font-mono text-[13px] leading-6">{{ c.constraint }}</li>
+                                            class="font-mono text-[14px] leading-6">{{ c.constraint }}</li>
                                     </ul>
                                 </div>
                             </template>
@@ -343,7 +343,7 @@ onBeforeUnmount(() => { mq.removeEventListener('change', onMq); clearTimeout(pol
                                                 <button v-if="cases.length < 5" type="button" class="btn-ghost btn-sm !px-2" @click="addCase"><Icon name="plus" :size="15" /> Add your own</button>
                                             </div>
                                             <label for="case-input" class="mb-1 block text-xs text-muted">Input (stdin)</label>
-                                            <textarea id="case-input" v-model="cases[activeCase].input" rows="3" spellcheck="false" class="input resize-y font-mono !text-[13px] leading-6"></textarea>
+                                            <textarea id="case-input" v-model="cases[activeCase].input" rows="3" spellcheck="false" class="input resize-y font-mono !text-[14px] leading-6"></textarea>
                                             <template v-if="cases[activeCase].expected != null">
                                                 <p class="mb-1 mt-3 text-xs text-muted">Expected output</p>
                                                 <pre class="io">{{ cases[activeCase].expected }}</pre>
@@ -384,7 +384,7 @@ onBeforeUnmount(() => { mq.removeEventListener('change', onMq); clearTimeout(pol
                 </div>
                 <div class="mt-1"><ResultPanel kind="submit" :submission="detail" /></div>
                 <p class="mb-1 mt-5 text-xs text-muted">Your code</p>
-                <pre class="max-h-72 overflow-auto rounded-lg bg-layer2 p-3 font-mono text-[13px] leading-6">{{ detail.code }}</pre>
+                <pre class="max-h-72 overflow-auto rounded-lg bg-layer2 p-3 font-mono text-[14px] leading-6">{{ detail.code }}</pre>
                 <div class="mt-4 flex justify-end"><button type="button" class="btn-secondary" @click="loadCode(detail)">Open in the editor</button></div>
             </div>
         </Modal>

@@ -91,7 +91,7 @@ const random = () => router.visit(route('problems.show', open.value[Math.floor(M
                         <td class="td"><StatusIcon :status="p.status" /></td>
                         <td class="td"><Link :href="route('problems.show', p.id)" class="text-base font-semibold after:absolute after:inset-0 hover:text-brand" :class="p.status === 'solved' && '!font-normal'">{{ p.name }}</Link>
                             <p class="text-sm text-muted">{{ p.topics.map((t) => t.name).join(', ') }}</p></td>
-                        <td class="td hidden md:table-cell"><span class="font-mono text-[13px] text-muted">{{ p.course?.code }}</span></td>
+                        <td class="td hidden md:table-cell"><span class="font-mono text-[14px] text-muted">{{ p.course?.code }}</span></td>
                         <td class="td hidden text-sm text-muted sm:table-cell">{{ p.solved_by ? count(p.solved_by, 'student') : 'No one yet' }}</td>
                         <td class="td"><DifficultyBadge :name="p.difficulty?.difficulty" /></td>
                     </tr>

@@ -77,7 +77,7 @@ onBeforeUnmount(() => { run++; io?.disconnect(); });
         <div class="border-b border-line p-5 sm:p-7 lg:border-b-0 lg:border-r">
             <p class="text-2xl font-semibold leading-tight">Sum of Numbers</p>
             <p class="mt-1 text-sm font-medium text-easy">Easy</p>
-            <p class="mt-4">You are given an integer <code class="rounded-md bg-layer2 px-1.5 py-0.5 font-mono text-[13px]">n</code> followed by <code class="rounded-md bg-layer2 px-1.5 py-0.5 font-mono text-[13px]">n</code> integers. Print their sum.</p>
+            <p class="mt-4">You are given an integer <code class="rounded-md bg-layer2 px-1.5 py-0.5 font-mono text-[14px]">n</code> followed by <code class="rounded-md bg-layer2 px-1.5 py-0.5 font-mono text-[14px]">n</code> integers. Print their sum.</p>
             <div class="mt-5 hidden grid-cols-2 gap-3 sm:grid">
                 <div><p class="mb-1 text-xs text-muted">Input</p><pre class="io min-h-[4.5rem]">3
 1 2 3</pre></div>
@@ -89,7 +89,7 @@ onBeforeUnmount(() => { run++; io?.disconnect(); });
                 Python 3
                 <span aria-hidden="true" class="rounded-lg bg-brand-fill px-4 py-1.5 font-medium text-white transition-transform duration-150" :class="pressed && 'scale-90 brightness-75'">Submit</span>
             </div>
-            <div class="h-[15.5rem] overflow-x-auto py-4 font-mono text-[13px] leading-7 sm:text-sm sm:leading-7" aria-hidden="true">
+            <div class="h-[15.5rem] overflow-x-auto py-4 font-mono text-[14px] leading-7 sm:text-sm sm:leading-7" aria-hidden="true">
                 <div v-for="(l, i) in lines" :key="i" class="whitespace-pre pr-4 transition-colors duration-300" :class="marked.includes(i) && 'bg-danger/20'"><span class="mr-4 inline-block w-9 select-none text-right text-faint">{{ i + 1 }}</span><span v-for="(p, k) in paint(l)" :key="k" :class="p.c">{{ p.t }}</span><i v-if="caret === i" class="caret"></i></div>
             </div>
             <div class="border-t border-line px-5 py-4">

@@ -38,7 +38,7 @@ const preview = (s) => (s.length > 60 ? s.slice(0, 60).replace(/\n/g, ' ⏎ ') +
                 <h2 class="text-lg font-semibold">Import from CSV</h2>
                 <p class="mt-1 text-sm text-muted">One row per test case. The file needs a header row.</p>
 
-                <div class="mt-4 overflow-hidden rounded-lg border border-line font-mono text-[13px] leading-6">
+                <div class="mt-4 overflow-hidden rounded-lg border border-line font-mono text-[14px] leading-6">
                     <div class="grid grid-cols-[1fr_1.5fr_1fr] gap-x-2 border-b border-line bg-layer2 px-3 py-1.5 text-faint"><span>input</span><span>expected_output</span><span>is_sample</span></div>
                     <div class="grid grid-cols-[1fr_1.5fr_1fr] gap-x-2 px-3 py-1"><span>"3⏎1 2 3"</span><span>6</span><span>1</span></div>
                     <div class="grid grid-cols-[1fr_1.5fr_1fr] gap-x-2 px-3 py-1"><span>"2⏎5 5"</span><span>10</span><span>0</span></div>
@@ -84,8 +84,8 @@ const preview = (s) => (s.length > 60 ? s.slice(0, 60).replace(/\n/g, ' ⏎ ') +
                         <template v-for="(t, i) in testcases.data" :key="t.id">
                             <tr class="ruled cursor-pointer hover:bg-layer2/60" @click="expanded = expanded === t.id ? null : t.id">
                                 <td class="td hidden text-faint sm:table-cell">{{ (testcases.from ?? 1) + i }}</td>
-                                <td class="td break-words font-mono max-sm:break-all text-[13px]">{{ preview(t.testcase) }}</td>
-                                <td class="td break-words font-mono max-sm:break-all text-[13px] text-muted">{{ preview(t.expected_output) }}</td>
+                                <td class="td break-words font-mono max-sm:break-all text-[14px]">{{ preview(t.testcase) }}</td>
+                                <td class="td break-words font-mono max-sm:break-all text-[14px] text-muted">{{ preview(t.expected_output) }}</td>
                                 <td class="td"><span class="text-sm" :class="t.is_trivial ? 'text-info' : 'text-muted'">{{ t.is_trivial ? 'Sample' : 'Hidden' }}</span></td>
                                 <td class="td"><button type="button" class="btn-ghost btn-icon hover:!text-danger" aria-label="Delete test case" @click.stop="remove(t)"><Icon name="trash" :size="16" /></button></td>
                             </tr>

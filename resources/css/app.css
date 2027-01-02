@@ -111,7 +111,7 @@
     .file-input { @apply block max-w-full text-xs text-muted
         file:mr-3 file:min-h-8 file:cursor-pointer file:rounded-lg file:border file:border-solid file:border-line file:bg-layer1 file:px-3 file:text-xs file:font-medium file:text-fg hover:file:bg-layer2; }
 
-    .code-tag { @apply font-mono text-[0.8125rem] font-medium text-brand; }
+    .code-tag { @apply font-mono text-[0.9rem] font-medium text-brand; }
     .link { @apply font-medium text-brand underline-offset-4 hover:underline; }
     .back-link { @apply mb-4 inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-fg; }
 
@@ -134,7 +134,7 @@
     .pane-alert { background: rgb(var(--danger)); border-color: rgb(var(--danger)); }
     .pane-alert::after { background: rgb(var(--bg-app)); }
 
-    .io { @apply whitespace-pre-wrap break-words rounded-lg bg-layer2 px-3 py-2 font-mono text-[13px] leading-6; }
+    .io { @apply whitespace-pre-wrap break-words rounded-lg bg-layer2 px-3 py-2 font-mono text-[14px] leading-6; }
 }
 
 /* Problem statement typography (rendered HTML from the admin editor) */
@@ -143,8 +143,8 @@
 .prose-problem h1, .prose-problem h2, .prose-problem h3 { @apply mb-2 mt-5 text-lg font-semibold; }
 .prose-problem ul { @apply my-3 list-disc pl-6; }
 .prose-problem ol { @apply my-3 list-decimal pl-6; }
-.prose-problem code { @apply rounded-md bg-layer2 px-1.5 py-0.5 font-mono text-[13px]; }
-.prose-problem pre { @apply my-3 overflow-x-auto rounded-lg bg-layer2 p-3 font-mono text-[13px] leading-6; }
+.prose-problem code { @apply rounded-md bg-layer2 px-1.5 py-0.5 font-mono text-[14px]; }
+.prose-problem pre { @apply my-3 overflow-x-auto rounded-lg bg-layer2 p-3 font-mono text-[14px] leading-6; }
 .prose-problem pre code { @apply bg-transparent p-0; }
 .prose-problem img { @apply my-3 max-w-full rounded-lg; }
 .prose-problem table { @apply my-3 border-collapse; }
@@ -221,7 +221,7 @@ dialog.modal::backdrop { background: rgb(8 12 32 / 0.55); }
     .stack thead { @apply sr-only; }
     .stack tr { @apply relative flex flex-wrap gap-x-4 px-3 py-3; min-height: 4.25rem; }
     .stack td { @apply p-0 text-left text-sm; }
-    .stack td.font-mono { @apply text-[13px]; }
+    .stack td.font-mono { @apply text-[14px]; }
     .stack td a:not(.btn-ghost) { display: inline-block; padding-block: 0.85rem; margin-block: -0.85rem; min-width: 2.75rem; }
     .stack td:empty { display: none; }
     .stack td[data-l]::before { content: attr(data-l) " "; @apply font-sans text-sm font-normal text-faint; }

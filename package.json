@@ -15,8 +15,8 @@
         "vue": "^3.4.0"
     },
     "dependencies": {
-        "@fontsource-variable/anek-latin": "^6.0.1",
-        "@fontsource/jetbrains-mono": "^5.3.1",
+        "@fontsource-variable/source-code-pro": "^6.0.3",
+        "@fontsource-variable/source-sans-3": "^6.0.2",
         "@inertiajs/vue3": "^1.0.14",
         "ace-builds": "^1.32.6",
         "axios": "^1.7.2",

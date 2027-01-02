@@ -31,7 +31,7 @@ const label = (a) => [a.course, a.dept, a.year ? `Yr ${a.year}` : null, a.sectio
                 <thead><tr><th class="th">Faculty ID</th><th class="th">Name</th><th class="th">Teaches</th><th class="th text-right">Students</th><th class="th"><span class="sr-only">Actions</span></th></tr></thead>
                 <tbody>
                     <tr v-for="x in faculty.data" :key="x.id" class="ruled">
-                        <td class="td font-mono text-[13px]">{{ x.faculty_id }}</td>
+                        <td class="td font-mono text-[14px]">{{ x.faculty_id }}</td>
                         <td class="td cell-main"><p class="font-medium">{{ x.name }}</p><p class="text-xs text-faint">{{ x.email }}<span v-if="x.phone">, {{ x.phone }}</span></p></td>
                         <td class="td"><p v-for="(a, i) in x.assignments" :key="i" class="text-sm text-muted">{{ label(a) }}</p></td>
                         <td class="td text-right tabular-nums" data-l="Students">{{ x.students }}</td>

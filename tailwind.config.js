@@ -15,14 +15,14 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ["Anek Latin Variable", "Anek Latin", ...defaultTheme.fontFamily.sans],
-                mono: ["JetBrains Mono", "Menlo", "Consolas", ...defaultTheme.fontFamily.mono],
+                sans: ["'Source Sans 3 Variable'", "'Source Sans 3'", ...defaultTheme.fontFamily.sans],
+                mono: ["Source Code Pro Variable", "Source Code Pro", "Menlo", "Consolas", ...defaultTheme.fontFamily.mono],
             },
             fontSize: {
-                // Anek Latin runs small for its point size, so the scale sits a step above Tailwind's.
-                xs: ["0.875rem", "1.25rem"],
-                sm: ["0.9375rem", "1.375rem"],
-                base: ["1rem", "1.55rem"],
+                // Source Sans runs small for its point size, so the scale sits a step above Tailwind's.
+                xs: ["0.9375rem", "1.3rem"],
+                sm: ["1rem", "1.45rem"],
+                base: ["1.0625rem", "1.6rem"],
             },
             borderRadius: { md: "4px", lg: "5px", xl: "8px" },
             colors: {
