@@ -7,7 +7,8 @@ import Icon from '@/Components/Icon.vue';
 import DifficultyBadge from '@/Components/DifficultyBadge.vue';
 import Pagination from '@/Components/Pagination.vue';
 import EmptyState from '@/Components/EmptyState.vue';
-import { count, paneFor } from '@/Composables/activity';
+import StatusIcon from '@/Components/StatusIcon.vue';
+import { count } from '@/Composables/activity';
 
 const props = defineProps({ problems: Object, courses: Array, difficulties: Array, filters: Object, counts: Object });
 
@@ -41,7 +42,7 @@ const tabs = computed(() => [
     ['todo', 'To do', props.counts.todo], ['tried', 'Tried', props.counts.tried], ['solved', 'Solved', props.counts.solved],
 ]);
 const open = computed(() => props.problems.data.filter((p) => p.status !== 'solved'));
-const surprise = () => router.visit(route('problems.show', open.value[Math.floor(Math.random() * open.value.length)].id));
+const random = () => router.visit(route('problems.show', open.value[Math.floor(Math.random() * open.value.length)].id));
 </script>
 
 <template>
@@ -49,7 +50,7 @@ const surprise = () => router.visit(route('problems.show', open.value[Math.floor
     <AppLayout>
         <div class="flex flex-wrap items-center justify-between gap-4">
             <h1 class="page-title">Problems</h1>
-            <button v-if="open.length" type="button" class="btn-primary" @click="surprise">Pick one for me</button>
+            <button v-if="open.length" type="button" class="btn-secondary" @click="random">Random problem</button>
         </div>
 
         <div class="mt-5 flex gap-1 overflow-x-auto border-b border-line" role="group" aria-label="Show">
@@ -87,16 +88,16 @@ const surprise = () => router.visit(route('problems.show', open.value[Math.floor
                 </thead>
                 <tbody>
                     <tr v-for="p in problems.data" :key="p.id" class="ruled relative hover:bg-layer2/60">
-                        <td class="td py-2"><i class="pane" :class="paneFor(p.status)"></i><span class="sr-only">{{ p.status === 'solved' ? 'Solved' : p.status ? 'Tried' : 'Not started' }}</span></td>
-                        <td class="td"><Link :href="route('problems.show', p.id)" class="text-base font-semibold after:absolute after:inset-0 hover:text-brand" :class="p.status === 'solved' && '!font-normal text-muted'">{{ p.name }}</Link>
-                            <p class="text-sm text-muted">{{ p.topics.map((t) => t.name).join(', ') }}<span v-if="p.status === 'attempted'" class="font-medium text-medium">{{ p.topics.length ? ', ' : '' }}not solved yet</span></p></td>
+                        <td class="td"><StatusIcon :status="p.status" /></td>
+                        <td class="td"><Link :href="route('problems.show', p.id)" class="text-base font-semibold after:absolute after:inset-0 hover:text-brand" :class="p.status === 'solved' && '!font-normal'">{{ p.name }}</Link>
+                            <p class="text-sm text-muted">{{ p.topics.map((t) => t.name).join(', ') }}</p></td>
                         <td class="td hidden md:table-cell"><span class="font-mono text-[13px] text-muted">{{ p.course?.code }}</span></td>
-                        <td class="td hidden text-sm text-muted sm:table-cell">{{ p.solved_by ? count(p.solved_by, 'student') : 'Nobody yet' }}</td>
+                        <td class="td hidden text-sm text-muted sm:table-cell">{{ p.solved_by ? count(p.solved_by, 'student') : 'No one yet' }}</td>
                         <td class="td"><DifficultyBadge :name="p.difficulty?.difficulty" /></td>
                     </tr>
                 </tbody>
             </table>
-            <EmptyState v-else :title="f.status === 'tried' ? 'Nothing half-finished' : f.status === 'solved' ? 'Nothing solved yet' : f.status === 'todo' ? 'Nothing left to start' : hasFilters ? 'No problems match' : 'No problems yet'"
+            <EmptyState v-else :title="f.status === 'tried' ? 'No unsolved attempts' : f.status === 'solved' ? 'Nothing solved yet' : f.status === 'todo' ? 'No problems left to start' : hasFilters ? 'No problems match' : 'No problems yet'"
                 :text="hasFilters ? 'Remove a filter or search for something else.' : f.status ? '' : 'Problems appear here once your courses have some.'" />
         </div>
         <Pagination :meta="problems" />

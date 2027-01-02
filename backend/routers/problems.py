@@ -68,7 +68,6 @@ def dashboard(request: Request, user: User = Depends(current_user), db: Session 
         ids = [p.id for p in problems]
         courses.append({"id": course.id, "code": course.code, "name": course.name, "description": course.description,
                         "total": len(ids), "solved": sum(i in solved for i in ids),
-                        "problems": [{"id": p.id, "name": p.name, "status": mine.get(p.id)} for p in problems],
                         "next": next_problem(problems, mine, with_test_cases(db, ids))})
 
     recent = db.execute(select(Submission, Problem.name).join(Problem, Problem.id == Submission.problem_id)

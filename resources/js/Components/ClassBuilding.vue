@@ -8,7 +8,7 @@ const props = defineProps({ people: Array, pickable: Boolean });
 defineEmits(['pick']);
 // Wider than tall, like the real one: 16 students make two floors of eight
 const across = computed(() => Math.min(20, Math.max(5, Math.ceil(Math.sqrt(props.people.length * 4)))));
-const describe = (p) => `${p.name}: ${STATES[p.state].label.toLowerCase()}, ${count(p.solved, 'problem')} solved${p.last ? `, last submitted ${timeAgo(p.last)}` : ''}`;
+const describe = (p) => `${p.name}: ${p.state === "stuck" || p.state === "new" ? `${STATES[p.state].label.toLowerCase()}, ` : ""}${count(p.solved, 'problem')} solved${p.last ? `, last submitted ${timeAgo(p.last)}` : ''}`;
 </script>
 
 <template>
@@ -19,11 +19,11 @@ const describe = (p) => `${p.name}: ${STATES[p.state].label.toLowerCase()}, ${co
                     :aria-label="pickable ? describe(p) : undefined" @click="pickable && $emit('pick', p)"><i class="pane" :class="STATES[p.state].pane"></i></component>
             </div>
         </div>
-        <div class="kerb"></div>
     </div>
 </template>
 
 <style scoped>
+.building { overflow: hidden; border-top: 6px solid #f2c500; background: var(--scene-corridor); }
 .floors { display: grid; grid-template-columns: repeat(var(--across), 1fr); padding-inline: 0.5rem;
     background: repeating-linear-gradient(transparent 0 2.9rem, var(--scene-lit-edge) 2.9rem 3.1rem, var(--scene-wall-a) 3.1rem 3.6rem); }
 @media (max-width: 639px) { .floors { grid-template-columns: repeat(var(--narrow), 1fr); } }
